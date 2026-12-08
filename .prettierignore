@@ -1,0 +1,6 @@
+dist
+node_modules
+.superpowers
+.wrangler
+package-lock.json
+shared/test/__snapshots__

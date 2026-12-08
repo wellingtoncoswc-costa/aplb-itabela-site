@@ -41,11 +41,11 @@ O site público segue o protótipo aprovado (`Site APLB Itabela - prototipo.html
 
 ## 6. Abordagens consideradas
 
-| Abordagem | Prós | Contras |
-| --- | --- | --- |
-| **A. Um Worker: site renderizado no servidor + API + painel (escolhida)** | Publicação instantânea, um único deploy, bom SEO, site sempre ligado ao sistema | Cada visita passa pelo Worker (folga ampla no plano gratuito) |
-| B. Site estático regerado a cada publicação (Pages + build hook) | Site marginalmente mais rápido | Publicação demora ~1 min; mais peças |
-| C. CMS pronto (Decap, TinaCMS) | Rápido de montar | Interface genérica, mídia via Git, contra o "qualquer pessoa consegue" |
+| Abordagem                                                                 | Prós                                                                            | Contras                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| **A. Um Worker: site renderizado no servidor + API + painel (escolhida)** | Publicação instantânea, um único deploy, bom SEO, site sempre ligado ao sistema | Cada visita passa pelo Worker (folga ampla no plano gratuito)          |
+| B. Site estático regerado a cada publicação (Pages + build hook)          | Site marginalmente mais rápido                                                  | Publicação demora ~1 min; mais peças                                   |
+| C. CMS pronto (Decap, TinaCMS)                                            | Rápido de montar                                                                | Interface genérica, mídia via Git, contra o "qualquer pessoa consegue" |
 
 Wellington escolheu **A**, e o modo de edição **painel com prévia ao vivo** (no lugar de edição direta no site).
 
@@ -67,26 +67,26 @@ visitante ──/midia/*─▶ leitura do R2 com cache longo
 
 ## 8. Dados (D1)
 
-| Tabela | Campos principais |
-| --- | --- |
-| `usuarios` | id, nome, email, senha_hash, perfil (`admin`/`editor`), ativo, criado_em |
-| `sessoes` | id (token), usuario_id, expira_em |
-| `config` | chave/valor JSON: endereço, telefone, horário, e-mail, redes sociais, links úteis, textos do rodapé |
-| `menu` | id, rotulo, link, pai_id, ordem |
-| `banners` | id, etiqueta, titulo, texto, botao_texto, botao_link, estilo (`grafite`/`vermelho`/`claro`), ordem, ativo |
-| `atalhos` | id, rotulo, link, icone (de uma biblioteca fixa), ordem |
-| `noticias` | id, slug, titulo, resumo, corpo (HTML sanitizado), capa_midia_id, categoria, destaque, status (`rascunho`/`publicado`/`agendado`), publicar_em, autor_id, datas |
-| `eventos` | id, titulo, data, hora, local, descricao, status |
-| `doc_categorias` | id, grupo (`Publicações`/`Transparência`/`Legislação`), nome, slug, ordem |
-| `documentos` | id, categoria_id, numero, data, descricao, midia_id, status |
-| `albuns` / `fotos` | álbum: id, titulo, slug, data, capa; foto: id, album_id, midia_id, legenda, ordem |
-| `diretoria` | id, nome, cargo, foto_midia_id, ordem |
-| `escolas` | id, escola, bairro, representante, ordem |
-| `paginas` | id, slug, titulo, corpo (HTML sanitizado) |
-| `faq` | id, pergunta, resposta, ordem |
-| `mensagens` | id, tipo (`contato`/`filiacao`), dados JSON, lida, criado_em |
-| `midias` | id, chave_r2, tipo, nome_original, tamanho, largura, altura, criado_em |
-| `historico` | id, tabela, registro_id, dados_anteriores JSON, usuario_id, acao, criado_em |
+| Tabela             | Campos principais                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `usuarios`         | id, nome, email, senha_hash, perfil (`admin`/`editor`), ativo, criado_em                                                                                        |
+| `sessoes`          | id (token), usuario_id, expira_em                                                                                                                               |
+| `config`           | chave/valor JSON: endereço, telefone, horário, e-mail, redes sociais, links úteis, textos do rodapé                                                             |
+| `menu`             | id, rotulo, link, pai_id, ordem                                                                                                                                 |
+| `banners`          | id, etiqueta, titulo, texto, botao_texto, botao_link, estilo (`grafite`/`vermelho`/`claro`), ordem, ativo                                                       |
+| `atalhos`          | id, rotulo, link, icone (de uma biblioteca fixa), ordem                                                                                                         |
+| `noticias`         | id, slug, titulo, resumo, corpo (HTML sanitizado), capa_midia_id, categoria, destaque, status (`rascunho`/`publicado`/`agendado`), publicar_em, autor_id, datas |
+| `eventos`          | id, titulo, data, hora, local, descricao, status                                                                                                                |
+| `doc_categorias`   | id, grupo (`Publicações`/`Transparência`/`Legislação`), nome, slug, ordem                                                                                       |
+| `documentos`       | id, categoria_id, numero, data, descricao, midia_id, status                                                                                                     |
+| `albuns` / `fotos` | álbum: id, titulo, slug, data, capa; foto: id, album_id, midia_id, legenda, ordem                                                                               |
+| `diretoria`        | id, nome, cargo, foto_midia_id, ordem                                                                                                                           |
+| `escolas`          | id, escola, bairro, representante, ordem                                                                                                                        |
+| `paginas`          | id, slug, titulo, corpo (HTML sanitizado)                                                                                                                       |
+| `faq`              | id, pergunta, resposta, ordem                                                                                                                                   |
+| `mensagens`        | id, tipo (`contato`/`filiacao`), dados JSON, lida, criado_em                                                                                                    |
+| `midias`           | id, chave_r2, tipo, nome_original, tamanho, largura, altura, criado_em                                                                                          |
+| `historico`        | id, tabela, registro_id, dados_anteriores JSON, usuario_id, acao, criado_em                                                                                     |
 
 - **Lixeira e desfazer:** exclusão é lógica (`excluido_em`); a lixeira mostra os itens por 30 dias e permite restaurar. Cada alteração grava a versão anterior em `historico`, que alimenta "Desfazer" e "Ver versões anteriores".
 - **Carga inicial:** os dados fictícios do protótipo entram como semente, para o site já nascer preenchido e a diretoria substituir aos poucos.
@@ -98,6 +98,7 @@ visitante ──/midia/*─▶ leitura do R2 com cache longo
 **Módulos (11):** Notícias · Agenda · Documentos (Publicações, Transparência e Legislação, com categorias criadas pela diretoria) · Galeria · Diretoria · Páginas fixas · Banners e atalhos · Menu · Dúvidas frequentes · Mensagens · Usuários. Mais **Configurações** (contatos, endereço, redes, links úteis) e **Lixeira**.
 
 **Princípios de interação:**
+
 - Início do painel com ações grandes: "Publicar notícia", "Adicionar documento", "Trocar banner", "Ver mensagens (3 novas)".
 - Prévia atualiza enquanto a pessoa digita (debounce de 300 ms), rolando até o trecho editado e destacando-o com um brilho rápido.
 - Arrastar e soltar para fotos, PDFs e para reordenar (banners, menu, atalhos, diretoria, FAQ, fotos do álbum).
@@ -159,7 +160,7 @@ rotas HTTP (Hono)  →  controllers  →  services (regras de negócio)  →  re
 
 - **Repository:** cada tabela tem um repositório com interface (`NoticiaRepository`) e implementação D1. Os services não conhecem SQL.
 - **Service layer:** regras de negócio (publicar, agendar, mover para lixeira, registrar histórico) ficam nos services, testados com repositórios em memória.
-- **Injeção de dependência:** um *composition root* (`createContainer(env)`) monta repositórios, services e adaptadores por requisição. Sem dependência global.
+- **Injeção de dependência:** um _composition root_ (`createContainer(env)`) monta repositórios, services e adaptadores por requisição. Sem dependência global.
 - **Adapter/Strategy:** envio de e-mail (`Mailer` → `ResendMailer` | `NullMailer`), armazenamento de mídia (`MediaStorage` → `R2Storage` | `MemoryStorage` nos testes), relógio (`Clock`) para testes de agendamento.
 - **DTOs e validação:** esquemas Zod compartilhados entre API e painel (`shared/schemas`), uma única fonte de verdade para tipos e validação.
 - **Erros:** hierarquia de erros de domínio (`NaoEncontrado`, `NaoAutorizado`, `Invalido`) convertida em respostas HTTP por um middleware único, com mensagens em português.
@@ -167,6 +168,7 @@ rotas HTTP (Hono)  →  controllers  →  services (regras de negócio)  →  re
 - **Painel:** organizado por módulo (`painel/src/modulos/noticias/...`), com camada de API tipada, hooks de dados (TanStack Query) separados dos componentes visuais e componentes de interface reutilizáveis em `painel/src/ui`.
 
 **Qualidade de código:**
+
 - TypeScript em modo `strict` em todo o monorepo (npm workspaces).
 - ESLint + Prettier, com scripts `lint`, `format`, `typecheck`, `test`.
 - Testes com Vitest: unidade (services, templates, schemas) e integração da API (Miniflare/`@cloudflare/vitest-pool-workers` com D1 real em memória).
@@ -175,20 +177,20 @@ rotas HTTP (Hono)  →  controllers  →  services (regras de negócio)  →  re
 
 **Documentação (pasta `docs/`):**
 
-| Documento | Conteúdo |
-| --- | --- |
-| `README.md` | O que é, como rodar local, como publicar, links para o resto |
-| `docs/arquitetura.md` | Visão geral, diagramas C4 (contexto, contêineres, componentes) em Mermaid, fluxos principais (publicar notícia, upload, login) |
-| `docs/modelo-de-dados.md` | Diagrama ER em Mermaid e dicionário de dados de cada tabela |
-| `docs/api.md` | Endpoints, autenticação, formatos de requisição e resposta, códigos de erro |
-| `docs/padroes-de-codigo.md` | Camadas, padrões adotados e por quê, convenções de nomes, como criar um novo módulo |
-| `docs/desenvolvimento.md` | Ambiente local, scripts, testes, migrações, semente, depuração |
-| `docs/deploy.md` | Passo a passo na Cloudflare (D1, R2, Turnstile, domínio, variáveis), rollback |
-| `docs/seguranca.md` | Autenticação, sessões, sanitização, uploads, LGPD |
-| `docs/manual-do-painel.md` | Manual da diretoria, em linguagem simples |
-| `docs/adr/` | Registros de decisão de arquitetura (um arquivo por decisão: Worker único, templates compartilhados, D1+R2, painel com prévia) |
-| `CONTRIBUTING.md` | Fluxo de branches, commits, revisão |
-| `CHANGELOG.md` | Histórico de versões |
+| Documento                   | Conteúdo                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `README.md`                 | O que é, como rodar local, como publicar, links para o resto                                                                   |
+| `docs/arquitetura.md`       | Visão geral, diagramas C4 (contexto, contêineres, componentes) em Mermaid, fluxos principais (publicar notícia, upload, login) |
+| `docs/modelo-de-dados.md`   | Diagrama ER em Mermaid e dicionário de dados de cada tabela                                                                    |
+| `docs/api.md`               | Endpoints, autenticação, formatos de requisição e resposta, códigos de erro                                                    |
+| `docs/padroes-de-codigo.md` | Camadas, padrões adotados e por quê, convenções de nomes, como criar um novo módulo                                            |
+| `docs/desenvolvimento.md`   | Ambiente local, scripts, testes, migrações, semente, depuração                                                                 |
+| `docs/deploy.md`            | Passo a passo na Cloudflare (D1, R2, Turnstile, domínio, variáveis), rollback                                                  |
+| `docs/seguranca.md`         | Autenticação, sessões, sanitização, uploads, LGPD                                                                              |
+| `docs/manual-do-painel.md`  | Manual da diretoria, em linguagem simples                                                                                      |
+| `docs/adr/`                 | Registros de decisão de arquitetura (um arquivo por decisão: Worker único, templates compartilhados, D1+R2, painel com prévia) |
+| `CONTRIBUTING.md`           | Fluxo de branches, commits, revisão                                                                                            |
+| `CHANGELOG.md`              | Histórico de versões                                                                                                           |
 
 ## 15. Decisões do Claude (para o Wellington conferir)
 
