@@ -3,7 +3,7 @@ import { textoObrigatorio, textoOpcional } from "./comum";
 
 export const TIPOS_MENSAGEM = ["contato", "filiacao"] as const;
 
-export const mensagemPublicaEntradaSchema = z.object({
+const mensagemPublicaBase = z.object({
   tipo: z.enum(TIPOS_MENSAGEM),
   nome: textoObrigatorio("Digite seu nome", 120),
   email: z.email({ error: "Confira o e-mail digitado" }),
@@ -14,6 +14,20 @@ export const mensagemPublicaEntradaSchema = z.object({
   mensagem: textoOpcional(3000),
   consentimento: z.literal(true, { error: "É preciso concordar com o uso dos dados" }),
   turnstile: z.string().default(""),
+});
+
+/** O formulário de filiação e o de contato pedem campos diferentes; o servidor confere cada um. */
+export const mensagemPublicaEntradaSchema = mensagemPublicaBase.superRefine((m, ctx) => {
+  const falta = (campo: "escola" | "situacao" | "assunto" | "mensagem", mensagem: string) => {
+    if (m[campo] === "") ctx.addIssue({ code: "custom", path: [campo], message: mensagem });
+  };
+  if (m.tipo === "filiacao") {
+    falta("escola", "Escolha a escola onde trabalha");
+    falta("situacao", "Escolha a situação: ativo ou aposentado");
+  } else {
+    falta("assunto", "Escolha o assunto");
+    falta("mensagem", "Escreva a mensagem");
+  }
 });
 
 export const mensagemSchema = z.object({

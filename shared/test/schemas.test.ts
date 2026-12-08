@@ -131,3 +131,47 @@ describe("usuário", () => {
     expect(r.success).toBe(false);
   });
 });
+
+describe("mensagem pública por tipo", () => {
+  const base = {
+    nome: "Ana",
+    email: "ana@exemplo.com",
+    telefone: "73999990000",
+    consentimento: true,
+    turnstile: "t",
+  };
+  const mensagem = (r: { success: boolean; error?: { issues: Array<{ message: string }> } }) =>
+    r.success ? [] : (r.error?.issues.map((i) => i.message) ?? []);
+
+  it("filiação exige escola e situação", () => {
+    const r = mensagemPublicaEntradaSchema.safeParse({ ...base, tipo: "filiacao" });
+    expect(mensagem(r)).toEqual([
+      "Escolha a escola onde trabalha",
+      "Escolha a situação: ativo ou aposentado",
+    ]);
+  });
+
+  it("contato exige assunto e mensagem", () => {
+    const r = mensagemPublicaEntradaSchema.safeParse({ ...base, tipo: "contato" });
+    expect(mensagem(r)).toEqual(["Escolha o assunto", "Escreva a mensagem"]);
+  });
+
+  it("aceita filiação e contato completos", () => {
+    expect(
+      mensagemPublicaEntradaSchema.safeParse({
+        ...base,
+        tipo: "filiacao",
+        escola: "Escola Centro",
+        situacao: "Ativo",
+      }).success,
+    ).toBe(true);
+    expect(
+      mensagemPublicaEntradaSchema.safeParse({
+        ...base,
+        tipo: "contato",
+        assunto: "Outro assunto",
+        mensagem: "Olá",
+      }).success,
+    ).toBe(true);
+  });
+});

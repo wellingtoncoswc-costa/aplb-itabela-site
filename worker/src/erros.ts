@@ -24,7 +24,7 @@ export class Conflito extends ErroApp {
 
 export class Invalido extends ErroApp {
   constructor(campos: Record<string, string>, mensagem = "Confira os campos destacados.") {
-    super(422, mensagem, campos);
+    super(400, mensagem, campos);
   }
 }
 
@@ -37,5 +37,11 @@ export class NaoAutorizado extends ErroApp {
 export class Proibido extends ErroApp {
   constructor(mensagem = "Você não tem permissão para fazer isso.") {
     super(403, mensagem);
+  }
+}
+
+export class LimiteExcedido extends ErroApp {
+  constructor(mensagem = "Muitas tentativas seguidas. Aguarde alguns minutos.") {
+    super(429, mensagem);
   }
 }

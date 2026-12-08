@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { createContainer, type Container } from "./container";
 import type { Env } from "./env";
 import { redirecionarWww, tratarErro } from "./http/middlewares";
+import { rotasPublicas } from "./http/publico";
 import { rotasSite } from "./http/site";
 import type { AppEnv } from "./http/tipos";
 
@@ -15,6 +16,7 @@ export function criarApp(fabrica: FabricaContainer = createContainer): Hono<AppE
     c.set("container", fabrica(c.env, c.executionCtx as unknown as ExecutionContext));
     await next();
   });
+  app.route("/", rotasPublicas);
   app.route("/", rotasSite);
   app.onError(tratarErro);
   return app;
