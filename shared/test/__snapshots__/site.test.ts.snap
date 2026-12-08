@@ -1,0 +1,42 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`página inicial > corresponde ao snapshot 1`] = `
+"<main id="main"><section class="hero" aria-roledescription="carrossel" aria-label="Destaques">
+          <div
+                class="slide  on"
+                role="group"
+                aria-label="1 de 1"
+              >
+                <div class="swoosh"></div>
+                <div class="wrap">
+                  <span class="tag" >Assembleia geral</span><h1>Dia 12, a categoria decide o reajuste</h1><p>Sexta-feira, às 18h.</p><a
+                          class="btn sun"
+                          href="/documentos/convocacoes"
+                          
+                          >Ler a convocação</a
+                        >
+                </div>
+              </div>
+          
+        </section>
+<nav class="shortcuts" aria-label="Acesso rápido">
+        <div class="wrap">
+          <ul>
+            <li><a href="/filie-se"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span>Filie-se</span></a></li><li><a href="/documentos/convocacoes"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l15-6v14L3 13z"/><path d="M7 13v5a2 2 0 0 0 4 0v-4"/></svg></span><span>Convocações</span></a></li>
+          </ul>
+        </div>
+      </nav>
+<section class="block"><div class="wrap home-grid">
+  <div><div class="sec-head"><h2>Notícias</h2><a href="/noticias">Todas as notícias</a></div>
+    <div class="news"><a class="card" href="/noticias/agendada-passada"><div class="thumb t0"><span aria-hidden="true">APLB</span></div><span class="cat">Mobilização</span> <span class="rascunho-aviso"
+          >Agendada</span
+        ><h3>Notícia agendada que já venceu</h3><span class="meta">07/12/2026</span></a><a class="card" href="/noticias/assembleia-dezembro"><div class="thumb t1"><span aria-hidden="true">APLB</span></div><span class="cat">Mobilização</span><h3>Assembleia geral discute reajuste</h3><span class="meta">04/12/2026</span></a><a class="card" href="/noticias/piso-2027"><div class="thumb t2"><span aria-hidden="true">APLB</span></div><span class="cat">Mobilização</span><h3>Entenda como o novo piso afeta os salários</h3><span class="meta">28/11/2026</span></a></div></div>
+  <div><div class="sec-head"><h2>Agenda</h2><a href="/agenda">Agenda completa</a></div>
+    <ul class="events"><li><div class="date"><b>12</b><span>dez</span></div><div><h3>Assembleia geral da categoria</h3><p>18h, Auditório da Câmara</p></div></li><li><div class="date"><b>16</b><span>dez</span></div><div><h3>Reunião com a Secretaria</h3><p>9h, Secretaria de Educação</p></div></li><li><div class="date"><b>19</b><span>dez</span></div><div><h3>Confraternização</h3><p>16h, Sede</p></div></li></ul></div>
+</div></section>
+<section class="contact-band"><div class="wrap">
+  <div><h2>Atendimento</h2><p>Rua Exemplo, 100, Centro, Itabela (BA)<br />CEP 45848-000</p><p>Seg. a sex., 8h às 12h e 14h às 17h</p><p><span>(73) 0000-0000</span> &nbsp;|&nbsp; <a href="/contato" >contato@aplbitabela.com.br</a></p></div>
+  <div><h2>Links úteis</h2><ul class="links"><li><a href="https://exemplo.gov.br" rel="noopener">Prefeitura de Itabela</a></li></ul></div>
+  <div><h2>Redes sociais</h2><ul class="links"><li><a href="/contato">WhatsApp</a></li></ul></div>
+</div></section></main>"
+`;
