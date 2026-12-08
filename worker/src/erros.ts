@@ -1,0 +1,41 @@
+/** Erros previstos da aplicação. Cada um já traz o status HTTP e uma mensagem que a pessoa entende. */
+export class ErroApp extends Error {
+  constructor(
+    readonly status: number,
+    mensagem: string,
+    readonly campos?: Record<string, string>,
+  ) {
+    super(mensagem);
+    this.name = new.target.name;
+  }
+}
+
+export class NaoEncontrado extends ErroApp {
+  constructor(mensagem = "Não encontramos este item. Ele pode ter sido removido.") {
+    super(404, mensagem);
+  }
+}
+
+export class Conflito extends ErroApp {
+  constructor(mensagem: string) {
+    super(409, mensagem);
+  }
+}
+
+export class Invalido extends ErroApp {
+  constructor(campos: Record<string, string>, mensagem = "Confira os campos destacados.") {
+    super(422, mensagem, campos);
+  }
+}
+
+export class NaoAutorizado extends ErroApp {
+  constructor(mensagem = "Entre com seu e-mail e senha para continuar.") {
+    super(401, mensagem);
+  }
+}
+
+export class Proibido extends ErroApp {
+  constructor(mensagem = "Você não tem permissão para fazer isso.") {
+    super(403, mensagem);
+  }
+}

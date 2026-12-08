@@ -1,0 +1,18 @@
+# Configuração do Cloudflare Worker (site + painel + API). Veja docs/deploy.md.
+name = "aplb-itabela"
+main = "worker/src/index.ts"
+compatibility_date = "2026-08-01" # o workerd instalado aceita até 2026-08-22
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+AMBIENTE = "dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aplb-itabela"
+database_id = "00000000-0000-0000-0000-000000000000" # troque pelo id real: wrangler d1 create aplb-itabela
+migrations_dir = "worker/migrations"
+
+[[r2_buckets]]
+binding = "MIDIA"
+bucket_name = "aplb-itabela-midia"
