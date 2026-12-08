@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { createContainer, type Container } from "./container";
 import type { Env } from "./env";
 import { rotasAuth } from "./http/auth";
+import { rotasLgpd } from "./http/lgpd";
+import { aplicarCabecalhos, limitarRequisicoes } from "./http/seguranca";
 import { exigirCsrf, injetarContainer, redirecionarWww, tratarErro } from "./http/middlewares";
 import { rotasMidias } from "./http/midias";
 import { rotasPainel } from "./http/painel";
@@ -18,7 +20,9 @@ export type FabricaContainer = (env: Env, ctx: ExecutionContext) => Container;
 export function criarApp(fabrica: FabricaContainer = createContainer): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
   app.use("*", redirecionarWww);
+  app.use("*", aplicarCabecalhos());
   app.use("*", injetarContainer(fabrica));
+  app.use("/api/*", limitarRequisicoes);
   // O formulário público não tem sessão, então fica fora da checagem do painel.
   app.use("/api/*", (c, next) =>
     c.req.path.startsWith("/api/publico/") ? next() : exigirCsrf(c, next),
@@ -26,6 +30,7 @@ export function criarApp(fabrica: FabricaContainer = createContainer): Hono<AppE
   app.route("/", rotasPublicas);
   app.route("/", rotasAuth);
   app.route("/", rotasRecursos);
+  app.route("/", rotasLgpd);
   app.route("/", rotasMidias);
   app.route("/", rotasPainel);
   app.route("/", rotasPainelSpa);

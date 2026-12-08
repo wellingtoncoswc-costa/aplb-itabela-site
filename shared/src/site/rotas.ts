@@ -11,6 +11,7 @@ import { artigo, listaNoticias } from "./paginas/noticias";
 
 export type { OpcoesRender, SiteData } from "./dados";
 export { visiveis } from "./dados";
+export { SCRIPT_SITE } from "./layout";
 
 export type Resposta = { status: 200 | 404; html: string };
 

@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useUsuarioLogado } from "../../sessao";
+import { Modal } from "../../ui/Modal";
 import { api } from "../../api/cliente";
 import { chaves } from "../../api/hooks";
 import { type Registro, useExcluir, useLista, useRestaurar } from "../../api/recursos";
@@ -26,6 +28,8 @@ export function Mensagens() {
   const excluir = useExcluir("mensagens");
   const restaurar = useRestaurar("mensagens");
   const [abertaId, setAbertaId] = useState<number | null>(null);
+  const ehAdmin = useUsuarioLogado().perfil === "admin";
+  const [apagando, setApagando] = useState(false);
   const aberta = lista.data?.find((m) => m.id === abertaId);
 
   const marcar = useMutation({
@@ -41,12 +45,32 @@ export function Mensagens() {
   const abrir = (m: Registro) => {
     setAbertaId(m.id);
     if (!m["lida"]) marcar.mutate({ m, lida: true });
+    // Pedido de filiação tem dados pessoais: abrir deixa registro de quem abriu.
+    if (m["tipo"] === "filiacao") void api("GET", `/api/r/mensagens/${m.id}`).catch(() => undefined);
   };
 
   const apagar = async (m: Registro) => {
     await excluir.mutateAsync(m.id);
     setAbertaId(null);
     toast.mostrar({ texto: "Mensagem movida para a lixeira.", desfazer: async () => void (await restaurar.mutateAsync(m.id)) });
+  };
+
+  const emailDe = (m: Registro) => String(dados(m)["email"] ?? "");
+
+  const exportar = async (m: Registro) => {
+    const dadosDaPessoa = await api("GET", `/api/lgpd/exportar?email=${encodeURIComponent(emailDe(m))}`);
+    const arquivo = new Blob([JSON.stringify(dadosDaPessoa, null, 2)], { type: "application/json" });
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(arquivo), download: "dados-da-pessoa.json" });
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  const apagarTudo = async (m: Registro) => {
+    const r = await api<{ apagadas: number }>("POST", "/api/lgpd/excluir", { email: emailDe(m) });
+    setApagando(false);
+    setAbertaId(null);
+    await cliente.invalidateQueries({ queryKey: chaves.mensagens });
+    toast.mostrar({ texto: `Dados apagados (${r.apagadas} ${r.apagadas === 1 ? "mensagem" : "mensagens"}).` });
   };
 
   return (
@@ -101,10 +125,40 @@ export function Mensagens() {
                   Mover para a lixeira
                 </Botao>
               </div>
+              {ehAdmin && emailDe(aberta) && (
+                <div className="space-y-2 border-t border-linha pt-4">
+                  <p className="text-sm text-suave">Pedido da pessoa pela lei de proteção de dados (LGPD):</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Botao variante="secundario" onClick={() => void exportar(aberta)}>
+                      Baixar os dados desta pessoa
+                    </Botao>
+                    <Botao variante="perigo" onClick={() => setApagando(true)}>
+                      Apagar os dados desta pessoa
+                    </Botao>
+                  </div>
+                </div>
+              )}
             </article>
           )}
         </div>
       )}
+      <Modal
+        aberto={apagando}
+        titulo="Apagar os dados desta pessoa?"
+        onFechar={() => setApagando(false)}
+        rodape={
+          <>
+            <Botao variante="fantasma" onClick={() => setApagando(false)}>
+              Voltar
+            </Botao>
+            <Botao variante="perigo" onClick={() => aberta && void apagarTudo(aberta)}>
+              Apagar de vez
+            </Botao>
+          </>
+        }
+      >
+        <p>Todas as mensagens enviadas com este e-mail serão apagadas de vez, sem lixeira. Isso não pode ser desfeito.</p>
+      </Modal>
     </section>
   );
 }

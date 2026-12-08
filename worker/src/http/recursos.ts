@@ -4,7 +4,8 @@ import { z } from "zod";
 import { Invalido, NaoEncontrado } from "../erros";
 import { ehRecurso } from "../repos/recursos";
 import type { ConteudoService } from "../services/conteudo-service";
-import { exigirSessao } from "./middlewares";
+import { getCookie } from "hono/cookie";
+import { COOKIE_SESSAO, exigirPerfil, exigirSessao } from "./middlewares";
 import type { AppEnv } from "./tipos";
 
 export const rotasRecursos = new Hono<AppEnv>();
@@ -50,9 +51,28 @@ rotasRecursos.get("/api/r/:recurso/:id", async (c) =>
   c.json(await servico(c).obter(idDe(c), c.get("usuario"))),
 );
 
-rotasRecursos.put("/api/r/:recurso/:id", async (c) =>
-  c.json(await servico(c).atualizar(idDe(c), await lerCorpo(c), c.get("usuario"))),
-);
+rotasRecursos.put("/api/r/:recurso/:id", async (c) => {
+  const corpo = await lerCorpo(c);
+  const id = idDe(c);
+  const registro = await servico(c).atualizar(id, corpo, c.get("usuario"));
+  // Senha nova: as sessões abertas (de outro computador, de quem soubesse a senha antiga) deixam de valer.
+  const trocouSenha =
+    c.req.param("recurso") === "usuarios" &&
+    typeof corpo === "object" &&
+    corpo !== null &&
+    typeof (corpo as Record<string, unknown>)["senha"] === "string" &&
+    (corpo as Record<string, unknown>)["senha"] !== "";
+  if (trocouSenha) {
+    const atual = id === c.get("usuario").id ? (getCookie(c, COOKIE_SESSAO) ?? "") : undefined;
+    await c.get("container").services.auth.encerrarSessoes(id, atual);
+  }
+  return c.json(registro);
+});
+
+rotasRecursos.post("/api/r/usuarios/:id/encerrar-sessoes", exigirPerfil("admin"), async (c) => {
+  await c.get("container").services.auth.encerrarSessoes(idDe(c));
+  return c.json({ ok: true });
+});
 
 rotasRecursos.delete("/api/r/:recurso/:id", async (c) => {
   await servico(c).excluir(idDe(c), c.get("usuario"));

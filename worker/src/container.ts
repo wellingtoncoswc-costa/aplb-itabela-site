@@ -11,6 +11,7 @@ import {
   TurnstileNaoConfigurado,
   TurnstileSempreValido,
 } from "./infra/turnstile";
+import { Acessos } from "./repos/acessos";
 import { Tentativas } from "./repos/tentativas";
 import { MensagemService } from "./services/mensagem-service";
 import { AuthService } from "./services/auth-service";
@@ -88,7 +89,7 @@ export function createContainer(
     services: {
       site: new SiteService(repos, env.DB, clock),
       auth: new AuthService(credenciais, new Sessoes(env.DB, clock), tentativas, clock),
-      conteudo: criarServicosConteudo({ repos, clock, historico, cache, credenciais }),
+      conteudo: criarServicosConteudo({ repos, clock, historico, cache, credenciais, acessos: new Acessos(env.DB, clock) }),
       lixeira: new LixeiraService(repos, env.DB, clock),
       painel: new PainelService(repos, env.DB, clock, cache),
       midias: new MidiaService(env.DB, storage, clock, cache),

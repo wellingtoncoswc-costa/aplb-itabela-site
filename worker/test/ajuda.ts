@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 
 const TABELAS = [
+  "acessos_mensagens",
   "tentativas",
   "historico",
   "fotos",

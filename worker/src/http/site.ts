@@ -4,7 +4,8 @@ import type { AppEnv } from "./tipos";
 
 export const rotasSite = new Hono<AppEnv>();
 
-const CHAVE_VALIDA = /^[A-Za-z0-9._/-]+$/;
+// Só arquivos enviados pelo painel (aaaa/mm/código.ext). O bucket também guarda backups, que nunca saem por aqui.
+const CHAVE_VALIDA = /^\d{4}\/\d{2}\/[A-Za-z0-9_-]+\.[a-z0-9]+$/;
 
 rotasSite.get("/midia/*", async (c) => {
   const nao = () => new Response("Arquivo não encontrado.", { status: 404 });

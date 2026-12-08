@@ -4,7 +4,9 @@ import type { CachePaginas } from "../infra/cache";
 import type { Relogio } from "../infra/clock";
 import { hashSenha } from "../infra/senha";
 import type { Entrada, Registro } from "../infra/repositorio";
+import type { Acessos } from "../repos/acessos";
 import type { Credenciais, UsuarioSessao } from "../repos/auth";
+import { validarSenha } from "./senha-politica";
 import type { Historico, Versao } from "../repos/historico";
 import { NOMES_RECURSOS, type NomeRecurso, RECURSOS } from "../repos/recursos";
 import type { Repos } from "./site-service";
@@ -18,6 +20,7 @@ export type DepsConteudo = {
   historico: Historico;
   cache: CachePaginas;
   credenciais: Credenciais;
+  acessos: Acessos;
 };
 
 /** Campos com HTML escrito no editor de texto. */
@@ -260,6 +263,13 @@ class MenuService extends ConteudoService {
 }
 
 class MensagemPainelService extends ConteudoService {
+  /** Abrir um pedido de filiação (tem dados pessoais) deixa um rastro de quem abriu. */
+  override async obter(id: number, ator: Ator): Promise<Registro> {
+    const registro = await super.obter(id, ator);
+    if (registro["tipo"] === "filiacao") await this.deps.acessos.registrar(id, ator.id);
+    return registro;
+  }
+
   protected override async antesDeSalvar(dados: Entrada, atual: Registro | null, ator: Ator) {
     if (atual === null) {
       throw new Invalido({}, "As mensagens chegam pelo formulário do site e não são criadas aqui.");
@@ -272,6 +282,11 @@ class UsuarioService extends ConteudoService {
   protected override async antesDeSalvar(dados: Entrada, atual: Registro | null, ator: Ator) {
     if (atual === null && !dados["senha"]) {
       throw new Invalido({ senha: "Defina uma senha com pelo menos 10 caracteres" });
+    }
+    if (typeof dados["senha"] === "string" && dados["senha"] !== "") {
+      const email = String(dados["email"] ?? atual?.["email"] ?? "");
+      const problema = validarSenha(dados["senha"], { email });
+      if (problema) throw new Invalido({ senha: problema }, problema);
     }
     if (
       atual?.id === ator.id &&

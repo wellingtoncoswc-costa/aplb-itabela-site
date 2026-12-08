@@ -188,6 +188,7 @@ export function FormRecurso({ config, item, aoSalvar, aoCancelar, aoExcluir, aoR
         <Botao variante="fantasma" onClick={cancelar}>
           Cancelar
         </Botao>
+        {item && config.Acoes && <config.Acoes item={item} />}
         {item && (
           <Botao variante="perigo" className="ml-auto" onClick={() => setConfirmando(true)}>
             Mover para a lixeira

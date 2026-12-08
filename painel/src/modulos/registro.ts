@@ -1,5 +1,6 @@
 import { slugify } from "@aplb/shared/schemas";
 import type { SiteData } from "@aplb/shared/site";
+import { EncerrarSessoes } from "./usuarios/EncerrarSessoes";
 import type { ConfigModulo, ItemEmEdicao } from "../recursos/tipos";
 
 type Lista = { id: number }[];
@@ -269,6 +270,7 @@ const USUARIOS: ConfigModulo = {
   colunasLista: ["nome", "email"],
   ordenavel: false,
   perfil: "admin",
+  Acoes: EncerrarSessoes,
   caminhoPrevia: () => "/",
   sobreporPrevia: paraOSite,
 };

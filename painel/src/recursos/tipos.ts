@@ -1,5 +1,7 @@
 import type { NomeRecurso } from "@aplb/shared/schemas";
 import type { SiteData } from "@aplb/shared/site";
+import type { ComponentType } from "react";
+import type { Registro } from "../api/recursos";
 
 export type TipoCampo =
   | "texto"
@@ -49,6 +51,8 @@ export type ConfigModulo = {
   perfil: "editor" | "admin";
   /** Avisos depois de salvar (concordam com o gênero: "Notícia publicada", "Evento publicado"). */
   avisos?: { publicado: string; rascunho: string };
+  /** Botões extras ao lado de "Mover para a lixeira" (ex.: encerrar sessões de um usuário). */
+  Acoes?: ComponentType<{ item: Registro }>;
   /** Página do site que a prévia mostra para este item. */
   caminhoPrevia: (item: ItemEmEdicao) => string;
   /** Troca, nos dados do site, o item pelo que está no formulário. */
