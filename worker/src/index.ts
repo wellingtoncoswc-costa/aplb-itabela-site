@@ -1,5 +1,8 @@
+import { criarApp } from "./app";
+import type { Env } from "./env";
+
+const app = criarApp();
+
 export default {
-  fetch(): Response {
-    return new Response("APLB Itabela");
-  },
-} satisfies ExportedHandler;
+  fetch: app.fetch,
+} satisfies ExportedHandler<Env>;

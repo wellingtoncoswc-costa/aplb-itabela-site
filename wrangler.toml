@@ -16,3 +16,10 @@ migrations_dir = "worker/migrations"
 [[r2_buckets]]
 binding = "MIDIA"
 bucket_name = "aplb-itabela-midia"
+
+# Arquivos estáticos (logo, fontes e o painel compilado). O Worker responde primeiro e decide o que entregar.
+# A pasta é montada por `npm run montar` (scripts/montar-dist.mjs).
+[assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true

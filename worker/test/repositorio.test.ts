@@ -6,31 +6,8 @@ import { RelogioFixo } from "../src/infra/clock";
 import { MemoriaRepositorio } from "../src/infra/memory-repository";
 import type { Repositorio } from "../src/infra/repositorio";
 import { RECURSOS } from "../src/repos/recursos";
+import { limparBanco as limpar } from "./ajuda";
 import { semear } from "../src/seed/semente";
-
-const TABELAS = [
-  "historico",
-  "fotos",
-  "documentos",
-  "doc_categorias",
-  "albuns",
-  "noticias",
-  "eventos",
-  "diretoria",
-  "escolas",
-  "paginas",
-  "faq",
-  "banners",
-  "atalhos",
-  "menu",
-  "mensagens",
-  "usuarios",
-  "config",
-];
-
-async function limpar() {
-  for (const t of TABELAS) await env.DB.prepare(`DELETE FROM "${t}"`).run();
-}
 
 const noticia = (n: number, extra: Record<string, unknown> = {}) => ({
   slug: `noticia-${n}`,
