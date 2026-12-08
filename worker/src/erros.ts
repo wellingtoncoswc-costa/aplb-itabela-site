@@ -40,6 +40,12 @@ export class Proibido extends ErroApp {
   }
 }
 
+export class ArquivoGrande extends ErroApp {
+  constructor(mensagem: string) {
+    super(413, mensagem);
+  }
+}
+
 export class LimiteExcedido extends ErroApp {
   constructor(mensagem = "Muitas tentativas seguidas. Aguarde alguns minutos.") {
     super(429, mensagem);

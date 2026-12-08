@@ -18,6 +18,7 @@ import { Credenciais, Sessoes } from "./repos/auth";
 import { Historico } from "./repos/historico";
 import { type ConteudoService, criarServicosConteudo } from "./services/conteudo-service";
 import { LixeiraService } from "./services/lixeira-service";
+import { MidiaService } from "./services/midia-service";
 import { PainelService } from "./services/painel-service";
 import { NOMES_RECURSOS, type NomeRecurso, RECURSOS } from "./repos/recursos";
 import { SiteService, type Repos } from "./services/site-service";
@@ -42,6 +43,7 @@ export type Container = {
     conteudo: Record<NomeRecurso, ConteudoService>;
     lixeira: LixeiraService;
     painel: PainelService;
+    midias: MidiaService;
   };
 };
 
@@ -67,6 +69,7 @@ export function createContainer(
         ? new TurnstileNaoConfigurado()
         : new TurnstileSempreValido());
   const tentativas = new Tentativas(env.DB, clock);
+  const storage = sobrescrever.storage ?? new R2Storage(env.MIDIA);
   const cache = new CachePaginas(env.DB, clock);
   const historico = new Historico(env.DB, clock);
   const credenciais = new Credenciais(env.DB);
@@ -76,7 +79,7 @@ export function createContainer(
     db: env.DB,
     clock,
     repos,
-    storage: sobrescrever.storage ?? new R2Storage(env.MIDIA),
+    storage,
     mailer,
     turnstile,
     tentativas,
@@ -88,6 +91,7 @@ export function createContainer(
       conteudo: criarServicosConteudo({ repos, clock, historico, cache, credenciais }),
       lixeira: new LixeiraService(repos, env.DB, clock),
       painel: new PainelService(repos, env.DB, clock, cache),
+      midias: new MidiaService(env.DB, storage, clock, cache),
       mensagens: new MensagemService(
         repos.mensagens,
         env.DB,
