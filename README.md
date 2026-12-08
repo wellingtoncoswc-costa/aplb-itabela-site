@@ -32,5 +32,5 @@ Passo a passo em [docs/deploy.md](docs/deploy.md) (D1, R2, Turnstile, Resend, do
 - [Arquitetura](docs/arquitetura.md) · [Modelo de dados](docs/modelo-de-dados.md) · [API](docs/api.md)
 - [Padrões de código](docs/padroes-de-codigo.md) · [Desenvolvimento](docs/desenvolvimento.md)
 - [Deploy](docs/deploy.md) · [Segurança](docs/seguranca.md) · [Manual do painel](docs/manual-do-painel.md)
-- [Decisões de arquitetura (ADR)](docs/adr/0001-worker-unico.md) · [Como contribuir](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+- [Decisões de arquitetura (ADR)](docs/adr/0001-worker-unico.md) · [Decisões da implementação](docs/decisoes-da-implementacao.md) · [Como contribuir](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 - Projeto original: [design](docs/superpowers/specs/2026-12-08-aplb-cms-design.md) e [plano](docs/superpowers/plans/2026-12-08-aplb-cms.md)
