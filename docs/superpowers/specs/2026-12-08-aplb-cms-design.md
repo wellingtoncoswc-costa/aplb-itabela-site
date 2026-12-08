@@ -37,6 +37,8 @@ O site público segue o protótipo aprovado (`Site APLB Itabela - prototipo.html
 - LGPD: dados de formulários (contato e filiação) visíveis só no painel; consentimento obrigatório no envio.
 - O deploy sai do computador do Wellington (`wrangler deploy`) ou de um repositório GitHub ligado à Cloudflare. O ambiente de desenvolvimento do Claude não acessa a conta Cloudflare.
 
+- **Domínio:** `aplbitabela.com.br` (site em `https://aplbitabela.com.br`, com `www` redirecionando para o domínio sem `www`; painel em `https://aplbitabela.com.br/painel`). O domínio é registrado no Registro.br e seus servidores DNS apontam para a Cloudflare. E-mail de contato padrão na semente: `contato@aplbitabela.com.br`.
+
 ## 6. Abordagens consideradas
 
 | Abordagem | Prós | Contras |
