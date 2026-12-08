@@ -5,6 +5,7 @@ import { rotasAuth } from "./http/auth";
 import { exigirCsrf, injetarContainer, redirecionarWww, tratarErro } from "./http/middlewares";
 import { rotasMidias } from "./http/midias";
 import { rotasPainel } from "./http/painel";
+import { rotasPainelSpa } from "./http/painel-spa";
 import { rotasPrevia } from "./http/previa";
 import { rotasPublicas } from "./http/publico";
 import { rotasRecursos } from "./http/recursos";
@@ -27,6 +28,7 @@ export function criarApp(fabrica: FabricaContainer = createContainer): Hono<AppE
   app.route("/", rotasRecursos);
   app.route("/", rotasMidias);
   app.route("/", rotasPainel);
+  app.route("/", rotasPainelSpa);
   app.route("/", rotasPrevia);
   app.route("/", rotasSite);
   app.onError(tratarErro);

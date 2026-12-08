@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("/assets/fontes/barlow-condensed-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+  src: url("/assets/fontes/barlow-condensed-latin-700-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/assets/fontes/barlow-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/assets/fontes/barlow-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("/assets/fontes/barlow-latin-600-normal.woff2") format("woff2");
+}
+
+/* Mesma paleta do site, para o painel parecer parte dele. */
+@theme {
+  --color-vermelho: #d00f14;
+  --color-vermelho-escuro: #a00b0f;
+  --color-grafite: #2b2b2b;
+  --color-grafite-2: #4a4a4a;
+  --color-sol: #f6c200;
+  --color-papel: #f3f3f1;
+  --color-linha: #e1e1dd;
+  --color-suave: #6e6e69;
+  --font-titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Barlow", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 17px;
+  }
+  body {
+    background: var(--color-papel);
+    color: var(--color-grafite);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sol);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+}
