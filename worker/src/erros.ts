@@ -45,3 +45,5 @@ export class LimiteExcedido extends ErroApp {
     super(429, mensagem);
   }
 }
+
+export const MSG_PERFIL = "Seu perfil não permite esta ação";

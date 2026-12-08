@@ -108,6 +108,23 @@ export class D1Repositorio implements Repositorio {
     return linha?.n ?? 0;
   }
 
+  async listarExcluidos(): Promise<Registro[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT ${listaColunas(this.def)} FROM ${tabela(this.def)} WHERE excluido_em IS NOT NULL ORDER BY excluido_em DESC, id DESC`,
+      )
+      .all<Record<string, unknown>>();
+    return results.map((l) => deLinha(this.def, l));
+  }
+
+  async apagarDeVez(corte: string): Promise<number> {
+    const r = await this.db
+      .prepare(`DELETE FROM ${tabela(this.def)} WHERE excluido_em IS NOT NULL AND excluido_em < ?`)
+      .bind(corte)
+      .run();
+    return r.meta.changes;
+  }
+
   private async marcarExclusao(id: number, quando: string | null): Promise<void> {
     const r = await this.db
       .prepare(`UPDATE ${tabela(this.def)} SET excluido_em = ? WHERE id = ?`)

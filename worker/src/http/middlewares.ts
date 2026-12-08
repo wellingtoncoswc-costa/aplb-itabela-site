@@ -1,7 +1,7 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { getCookie } from "hono/cookie";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { ErroApp, NaoAutorizado, Proibido } from "../erros";
+import { ErroApp, MSG_PERFIL, NaoAutorizado, Proibido } from "../erros";
 import type { Env } from "../env";
 import type { Container } from "../container";
 import type { Perfil } from "../repos/auth";
@@ -72,7 +72,7 @@ export const exigirPerfil =
   (perfil: Perfil): MiddlewareHandler<AppEnv> =>
   async (c, next) => {
     if (perfil === "admin" && c.get("usuario").perfil !== "admin") {
-      throw new Proibido("Seu perfil não permite esta ação");
+      throw new Proibido(MSG_PERFIL);
     }
     await next();
   };

@@ -103,6 +103,22 @@ describe.each(fabricas)("contrato do repositório: %s", (_nome, criar) => {
     await expect(repo.contarOnde("coluna_inexistente", 1)).rejects.toBeInstanceOf(Invalido);
   });
 
+  it("lista só as excluídas e apaga de vez as mais antigas que a data", async () => {
+    const velha = await repo.criar(noticia(1));
+    const recente = await repo.criar(noticia(2));
+    await repo.criar(noticia(3));
+    await repo.excluir(velha.id);
+    relogio.avancar(40 * 24 * 3600 * 1000);
+    await repo.excluir(recente.id);
+    expect((await repo.listarExcluidos()).map((n) => n.id).sort()).toEqual(
+      [velha.id, recente.id].sort(),
+    );
+    const corte = new Date(relogio.agora().getTime() - 30 * 24 * 3600 * 1000).toISOString();
+    expect(await repo.apagarDeVez(corte)).toBe(1);
+    expect((await repo.listarExcluidos()).map((n) => n.id)).toEqual([recente.id]);
+    await expect(repo.obter(velha.id)).rejects.toBeInstanceOf(NaoEncontrado);
+  });
+
   it("não aceita reordenar um recurso sem ordem", async () => {
     await expect(repo.reordenar([1, 2])).rejects.toBeInstanceOf(Invalido);
   });

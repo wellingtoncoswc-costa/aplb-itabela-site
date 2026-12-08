@@ -182,7 +182,7 @@ export const RECURSOS: Record<NomeRecurso, DefRecurso> = {
     colunas: ["rotulo", "link", "pai_id", "ordem"],
     schema: itemMenuSchema,
     entrada: itemMenuEntradaSchema,
-    perfil: "editor",
+    perfil: "admin",
     ordenavel: true,
   },
   mensagens: {

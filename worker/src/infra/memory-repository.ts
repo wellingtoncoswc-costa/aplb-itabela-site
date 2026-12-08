@@ -92,6 +92,24 @@ export class MemoriaRepositorio implements Repositorio {
       .length;
   }
 
+  async listarExcluidos(): Promise<Registro[]> {
+    return [...this.linhas.values()]
+      .filter((r) => r.excluido_em !== null)
+      .sort((a, b) => String(b.excluido_em).localeCompare(String(a.excluido_em)) || b.id - a.id)
+      .map((r) => ({ ...r }));
+  }
+
+  async apagarDeVez(corte: string): Promise<number> {
+    let n = 0;
+    for (const [id, r] of this.linhas) {
+      if (r.excluido_em !== null && r.excluido_em < corte) {
+        this.linhas.delete(id);
+        n++;
+      }
+    }
+    return n;
+  }
+
   private marcar(id: number, quando: string | null): void {
     const r = this.linhas.get(id);
     if (!r) throw new NaoEncontrado();

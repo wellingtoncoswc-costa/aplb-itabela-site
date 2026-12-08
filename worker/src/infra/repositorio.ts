@@ -26,6 +26,10 @@ export interface Repositorio<T = Registro, E = Entrada> {
   restaurar(id: number): Promise<void>;
   reordenar(ids: number[]): Promise<void>;
   contarOnde(campo: string, valor: unknown): Promise<number>;
+  /** Itens na lixeira, os mais recentemente excluídos primeiro. */
+  listarExcluidos(): Promise<T[]>;
+  /** Apaga para sempre o que foi excluído antes de `corte` (ISO) e devolve quantos foram. */
+  apagarDeVez(corte: string): Promise<number>;
 }
 
 /** Descrição de um recurso editável. Nomes de tabela e coluna vêm só daqui, nunca da requisição. */

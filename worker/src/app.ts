@@ -3,7 +3,10 @@ import { createContainer, type Container } from "./container";
 import type { Env } from "./env";
 import { rotasAuth } from "./http/auth";
 import { exigirCsrf, injetarContainer, redirecionarWww, tratarErro } from "./http/middlewares";
+import { rotasPainel } from "./http/painel";
+import { rotasPrevia } from "./http/previa";
 import { rotasPublicas } from "./http/publico";
+import { rotasRecursos } from "./http/recursos";
 import { rotasSite } from "./http/site";
 import type { AppEnv } from "./http/tipos";
 
@@ -20,6 +23,9 @@ export function criarApp(fabrica: FabricaContainer = createContainer): Hono<AppE
   );
   app.route("/", rotasPublicas);
   app.route("/", rotasAuth);
+  app.route("/", rotasRecursos);
+  app.route("/", rotasPainel);
+  app.route("/", rotasPrevia);
   app.route("/", rotasSite);
   app.onError(tratarErro);
   return app;

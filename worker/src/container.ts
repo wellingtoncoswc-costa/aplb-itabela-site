@@ -15,7 +15,11 @@ import { Tentativas } from "./repos/tentativas";
 import { MensagemService } from "./services/mensagem-service";
 import { AuthService } from "./services/auth-service";
 import { Credenciais, Sessoes } from "./repos/auth";
-import { NOMES_RECURSOS, RECURSOS } from "./repos/recursos";
+import { Historico } from "./repos/historico";
+import { type ConteudoService, criarServicosConteudo } from "./services/conteudo-service";
+import { LixeiraService } from "./services/lixeira-service";
+import { PainelService } from "./services/painel-service";
+import { NOMES_RECURSOS, type NomeRecurso, RECURSOS } from "./repos/recursos";
 import { SiteService, type Repos } from "./services/site-service";
 
 /** Tudo o que uma requisição precisa, montado em um só lugar (injeção de dependências manual). */
@@ -30,7 +34,15 @@ export type Container = {
   turnstile: VerificadorTurnstile;
   tentativas: Tentativas;
   cache: CachePaginas;
-  services: { site: SiteService; mensagens: MensagemService; auth: AuthService };
+  historico: Historico;
+  services: {
+    site: SiteService;
+    mensagens: MensagemService;
+    auth: AuthService;
+    conteudo: Record<NomeRecurso, ConteudoService>;
+    lixeira: LixeiraService;
+    painel: PainelService;
+  };
 };
 
 export function createContainer(
@@ -55,6 +67,9 @@ export function createContainer(
         ? new TurnstileNaoConfigurado()
         : new TurnstileSempreValido());
   const tentativas = new Tentativas(env.DB, clock);
+  const cache = new CachePaginas(env.DB, clock);
+  const historico = new Historico(env.DB, clock);
+  const credenciais = new Credenciais(env.DB);
   return {
     env,
     ctx,
@@ -65,10 +80,14 @@ export function createContainer(
     mailer,
     turnstile,
     tentativas,
-    cache: new CachePaginas(env.DB, clock),
+    cache,
+    historico,
     services: {
       site: new SiteService(repos, env.DB, clock),
-      auth: new AuthService(new Credenciais(env.DB), new Sessoes(env.DB, clock), tentativas, clock),
+      auth: new AuthService(credenciais, new Sessoes(env.DB, clock), tentativas, clock),
+      conteudo: criarServicosConteudo({ repos, clock, historico, cache, credenciais }),
+      lixeira: new LixeiraService(repos, env.DB, clock),
+      painel: new PainelService(repos, env.DB, clock, cache),
       mensagens: new MensagemService(
         repos.mensagens,
         env.DB,
