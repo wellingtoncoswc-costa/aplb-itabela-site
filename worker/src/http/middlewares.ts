@@ -28,7 +28,11 @@ export function tratarErro(erro: Error, c: Context<AppEnv>): Response {
     const status = erro.status as ContentfulStatusCode;
     if (ehApi)
       return c.json(
-        { erro: erro.message, ...(erro.campos ? { campos: erro.campos } : {}) },
+        {
+          erro: erro.message,
+          ...(erro.campos ? { campos: erro.campos } : {}),
+          ...(erro.codigo ? { codigo: erro.codigo } : {}),
+        },
         status,
       );
     return c.html(paginaDeErro("Não foi possível abrir esta página", erro.message), status);

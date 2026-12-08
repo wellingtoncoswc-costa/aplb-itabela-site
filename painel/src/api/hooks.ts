@@ -7,6 +7,10 @@ export type Usuario = { id: number; nome: string; email: string; perfil: Perfil 
 export const chaves = {
   eu: ["eu"] as const,
   previa: ["previa", "dados"] as const,
+  midias: ["midias"] as const,
+  resumo: ["painel", "resumo"] as const,
+  lista: (recurso: string) => ["recurso", recurso, "lista"] as const,
+  recurso: (recurso: string) => ["recurso", recurso] as const,
 };
 
 /** Quem está com a sessão aberta (falha com 401 quando ninguém entrou). */

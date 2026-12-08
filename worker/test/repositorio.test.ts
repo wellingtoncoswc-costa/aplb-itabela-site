@@ -75,7 +75,10 @@ describe.each(fabricas)("contrato do repositório: %s", (_nome, criar) => {
     await expect(
       repo.atualizar(a.id, { titulo: "Segunda edição" }, a.atualizado_em),
     ).rejects.toThrow(
-      new Conflito("Outra pessoa alterou este item. Recarregue para ver a versão atual."),
+      new Conflito(
+        "Outra pessoa alterou este item. Recarregue para ver a versão atual.",
+        "versao_desatualizada",
+      ),
     );
   });
 

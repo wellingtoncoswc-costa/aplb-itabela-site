@@ -283,6 +283,7 @@ describe("validação e edição simultânea", () => {
     });
     expect(b.status).toBe(409);
     expect(b.json.erro).toBe("Outra pessoa alterou este item. Recarregue para ver a versão atual.");
+    expect(b.json.codigo).toBe("versao_desatualizada");
   });
 
   it("exige a versão ao editar", async () => {

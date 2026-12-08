@@ -4,6 +4,8 @@ export class ErroApp extends Error {
     readonly status: number,
     mensagem: string,
     readonly campos?: Record<string, string>,
+    /** Identificador estável para o painel decidir o que mostrar (ex.: botão "Recarregar"). */
+    readonly codigo?: string,
   ) {
     super(mensagem);
     this.name = new.target.name;
@@ -17,8 +19,8 @@ export class NaoEncontrado extends ErroApp {
 }
 
 export class Conflito extends ErroApp {
-  constructor(mensagem: string) {
-    super(409, mensagem);
+  constructor(mensagem: string, codigo?: string) {
+    super(409, mensagem, undefined, codigo);
   }
 }
 

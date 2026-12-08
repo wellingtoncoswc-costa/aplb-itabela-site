@@ -14,3 +14,4 @@ export * from "./config";
 export * from "./mensagem";
 export * from "./usuario";
 export * from "./midia";
+export * from "./recursos";

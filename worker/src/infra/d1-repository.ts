@@ -76,7 +76,7 @@ export class D1Repositorio implements Repositorio {
     );
     if (resultado.meta.changes === 0) {
       await this.obter(id); // lança NaoEncontrado se o id não existe
-      throw new Conflito(MSG_CONFLITO_VERSAO);
+      throw new Conflito(MSG_CONFLITO_VERSAO, "versao_desatualizada");
     }
     return this.obter(id);
   }

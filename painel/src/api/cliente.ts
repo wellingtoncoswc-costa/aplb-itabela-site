@@ -4,6 +4,8 @@ export class ErroApi extends Error {
     readonly status: number,
     readonly mensagem: string,
     readonly campos?: Record<string, string>,
+    /** Identificador estável enviado pelo servidor (ex.: "versao_desatualizada"). */
+    readonly codigo?: string,
   ) {
     super(mensagem);
     this.name = "ErroApi";
@@ -12,9 +14,9 @@ export class ErroApi extends Error {
 
 export const EVENTO_SESSAO_EXPIRADA = "sessao-expirada";
 
-const MSG_SEM_CONEXAO =
+export const MSG_SEM_CONEXAO =
   "Não foi possível falar com o servidor. Confira a internet e tente de novo.";
-const MSG_GENERICA = "Algo deu errado. Tente de novo em instantes.";
+export const MSG_GENERICA = "Algo deu errado. Tente de novo em instantes.";
 
 /** Nestas rotas 401 significa "senha errada" ou "ninguém entrou ainda", não "a sessão terminou". */
 const SEM_AVISO_DE_SESSAO = ["/api/auth/entrar", "/api/auth/eu"];
@@ -56,8 +58,8 @@ export async function api<T = unknown>(
     if (resposta.status === 401 && !SEM_AVISO_DE_SESSAO.includes(caminho)) {
       window.dispatchEvent(new Event(EVENTO_SESSAO_EXPIRADA));
     }
-    const d = dados as { erro?: string; campos?: Record<string, string> } | null;
-    throw new ErroApi(resposta.status, d?.erro ?? MSG_GENERICA, d?.campos);
+    const d = dados as { erro?: string; campos?: Record<string, string>; codigo?: string } | null;
+    throw new ErroApi(resposta.status, d?.erro ?? MSG_GENERICA, d?.campos, d?.codigo);
   }
   return dados as T;
 }

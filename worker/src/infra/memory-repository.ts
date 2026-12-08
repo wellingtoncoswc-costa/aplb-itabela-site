@@ -63,7 +63,8 @@ export class MemoriaRepositorio implements Repositorio {
   async atualizar(id: number, entrada: Partial<Entrada>, esperado: string): Promise<Registro> {
     const atual = this.linhas.get(id);
     if (!atual) throw new NaoEncontrado();
-    if (atual.atualizado_em !== esperado) throw new Conflito(MSG_CONFLITO_VERSAO);
+    if (atual.atualizado_em !== esperado)
+      throw new Conflito(MSG_CONFLITO_VERSAO, "versao_desatualizada");
     this.exigirUnicos(entrada, id);
     for (const c of colunasPresentes(this.def, entrada)) atual[c] = entrada[c];
     atual.atualizado_em = proximaVersao(this.relogio.agora(), esperado);

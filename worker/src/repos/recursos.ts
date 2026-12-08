@@ -29,29 +29,10 @@ import {
   escolaEntradaSchema,
   escolaSchema,
 } from "@aplb/shared/schemas";
+import { NOMES_RECURSOS, ehRecurso, type NomeRecurso } from "@aplb/shared/schemas";
 import type { DefRecurso } from "../infra/repositorio";
 
-export const NOMES_RECURSOS = [
-  "noticias",
-  "eventos",
-  "doc_categorias",
-  "documentos",
-  "albuns",
-  "fotos",
-  "diretoria",
-  "escolas",
-  "paginas",
-  "faq",
-  "banners",
-  "atalhos",
-  "menu",
-  "mensagens",
-  "usuarios",
-] as const;
-export type NomeRecurso = (typeof NOMES_RECURSOS)[number];
-
-export const ehRecurso = (nome: string): nome is NomeRecurso =>
-  (NOMES_RECURSOS as readonly string[]).includes(nome);
+export { NOMES_RECURSOS, ehRecurso, type NomeRecurso };
 
 /** Catálogo dos recursos editáveis: a API genérica e os repositórios nascem daqui (uma fonte de verdade). */
 export const RECURSOS: Record<NomeRecurso, DefRecurso> = {
