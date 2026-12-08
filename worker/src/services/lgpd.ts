@@ -6,7 +6,9 @@ const MESES_DE_RETENCAO = 12;
 export async function limparMensagensAntigas(env: Pick<Env, "DB">, agora: Date): Promise<number> {
   const corte = new Date(agora);
   corte.setUTCMonth(corte.getUTCMonth() - MESES_DE_RETENCAO);
-  const r = await env.DB.prepare("DELETE FROM mensagens WHERE criado_em < ?").bind(corte.toISOString()).run();
+  const r = await env.DB.prepare("DELETE FROM mensagens WHERE criado_em < ?")
+    .bind(corte.toISOString())
+    .run();
   return r.meta.changes ?? 0;
 }
 

@@ -51,7 +51,9 @@ export function Uploader({ rotulo, tipo, valor, aoMudar, ajuda, erro }: Props) {
         setEtapa("Preparando a foto…");
         setProgresso(0);
         const blob = await redimensionarImagem(arquivo);
-        paraEnviar = new File([blob], arquivo.name.replace(/\.[^.]+$/, "") + ".webp", { type: blob.type });
+        paraEnviar = new File([blob], arquivo.name.replace(/\.[^.]+$/, "") + ".webp", {
+          type: blob.type,
+        });
       }
       setEtapa("Enviando…");
       const midia = await enviarMidia(paraEnviar, setProgresso);
@@ -121,7 +123,9 @@ export function Uploader({ rotulo, tipo, valor, aoMudar, ajuda, erro }: Props) {
           }`}
         >
           <Icone nome={ehImagem ? "galeria" : "documentos"} className="size-7 text-suave" />
-          <p className="text-grafite-2">{ehImagem ? "Arraste a foto para cá ou" : "Arraste o PDF para cá ou"}</p>
+          <p className="text-grafite-2">
+            {ehImagem ? "Arraste a foto para cá ou" : "Arraste o PDF para cá ou"}
+          </p>
           <Botao variante="secundario" onClick={() => entrada.current?.click()}>
             {ehImagem ? "Escolher foto" : "Escolher PDF"}
           </Botao>

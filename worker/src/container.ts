@@ -89,7 +89,14 @@ export function createContainer(
     services: {
       site: new SiteService(repos, env.DB, clock),
       auth: new AuthService(credenciais, new Sessoes(env.DB, clock), tentativas, clock),
-      conteudo: criarServicosConteudo({ repos, clock, historico, cache, credenciais, acessos: new Acessos(env.DB, clock) }),
+      conteudo: criarServicosConteudo({
+        repos,
+        clock,
+        historico,
+        cache,
+        credenciais,
+        acessos: new Acessos(env.DB, clock),
+      }),
       lixeira: new LixeiraService(repos, env.DB, clock),
       painel: new PainelService(repos, env.DB, clock, cache),
       midias: new MidiaService(env.DB, storage, clock, cache),

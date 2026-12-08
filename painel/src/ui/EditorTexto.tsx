@@ -88,7 +88,10 @@ export function EditorTexto({ rotulo, valor, aoMudar, ajuda, erro }: Props) {
           if (texto) referencia.current?.commands.insertContent({ type: "text", text: texto });
         } else {
           referencia.current?.commands.insertContent(
-            linhas.map((l) => ({ type: "paragraph", content: l ? [{ type: "text", text: l }] : [] })),
+            linhas.map((l) => ({
+              type: "paragraph",
+              content: l ? [{ type: "text", text: l }] : [],
+            })),
           );
         }
         return true; // nunca deixa entrar a formatação do que foi copiado
@@ -127,7 +130,9 @@ export function EditorTexto({ rotulo, valor, aoMudar, ajuda, erro }: Props) {
     setEnviando(true);
     try {
       const blob = await redimensionarImagem(f);
-      const midia = await enviarMidia(new File([blob], f.name.replace(/\.[^.]+$/, "") + ".webp", { type: blob.type }));
+      const midia = await enviarMidia(
+        new File([blob], f.name.replace(/\.[^.]+$/, "") + ".webp", { type: blob.type }),
+      );
       setArquivo({ chave: urlDaMidia(midia) });
     } catch (e) {
       setErroImagem(e instanceof Error ? e.message : "Não foi possível enviar a foto.");
@@ -148,26 +153,58 @@ export function EditorTexto({ rotulo, valor, aoMudar, ajuda, erro }: Props) {
         {rotulo}
       </label>
       <div className="overflow-hidden rounded-md border border-linha bg-white focus-within:border-grafite-2">
-        <div role="toolbar" aria-label={`Formatação de ${rotulo}`} className="flex flex-wrap gap-1 border-b border-linha bg-papel p-1">
-          <Ferramenta titulo="Negrito" ativo={editor.isActive("bold")} aoClicar={() => editor.chain().focus().toggleBold().run()}>
+        <div
+          role="toolbar"
+          aria-label={`Formatação de ${rotulo}`}
+          className="flex flex-wrap gap-1 border-b border-linha bg-papel p-1"
+        >
+          <Ferramenta
+            titulo="Negrito"
+            ativo={editor.isActive("bold")}
+            aoClicar={() => editor.chain().focus().toggleBold().run()}
+          >
             <b>N</b>
           </Ferramenta>
-          <Ferramenta titulo="Itálico" ativo={editor.isActive("italic")} aoClicar={() => editor.chain().focus().toggleItalic().run()}>
+          <Ferramenta
+            titulo="Itálico"
+            ativo={editor.isActive("italic")}
+            aoClicar={() => editor.chain().focus().toggleItalic().run()}
+          >
             <i>I</i>
           </Ferramenta>
-          <Ferramenta titulo="Título de seção" ativo={editor.isActive("heading", { level: 2 })} aoClicar={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>
+          <Ferramenta
+            titulo="Título de seção"
+            ativo={editor.isActive("heading", { level: 2 })}
+            aoClicar={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          >
             Título
           </Ferramenta>
-          <Ferramenta titulo="Subtítulo de seção" ativo={editor.isActive("heading", { level: 3 })} aoClicar={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>
+          <Ferramenta
+            titulo="Subtítulo de seção"
+            ativo={editor.isActive("heading", { level: 3 })}
+            aoClicar={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+          >
             Subtítulo
           </Ferramenta>
-          <Ferramenta titulo="Lista com marcadores" ativo={editor.isActive("bulletList")} aoClicar={() => editor.chain().focus().toggleBulletList().run()}>
+          <Ferramenta
+            titulo="Lista com marcadores"
+            ativo={editor.isActive("bulletList")}
+            aoClicar={() => editor.chain().focus().toggleBulletList().run()}
+          >
             • Lista
           </Ferramenta>
-          <Ferramenta titulo="Lista numerada" ativo={editor.isActive("orderedList")} aoClicar={() => editor.chain().focus().toggleOrderedList().run()}>
+          <Ferramenta
+            titulo="Lista numerada"
+            ativo={editor.isActive("orderedList")}
+            aoClicar={() => editor.chain().focus().toggleOrderedList().run()}
+          >
             1. Lista
           </Ferramenta>
-          <Ferramenta titulo="Citação" ativo={editor.isActive("blockquote")} aoClicar={() => editor.chain().focus().toggleBlockquote().run()}>
+          <Ferramenta
+            titulo="Citação"
+            ativo={editor.isActive("blockquote")}
+            aoClicar={() => editor.chain().focus().toggleBlockquote().run()}
+          >
             “ ”
           </Ferramenta>
           <Ferramenta
@@ -198,7 +235,9 @@ export function EditorTexto({ rotulo, valor, aoMudar, ajuda, erro }: Props) {
             <Botao variante="fantasma" onClick={fechar}>
               Cancelar
             </Botao>
-            <Botao onClick={aplicarLink}>{endereco.trim() === "" ? "Tirar o link" : "Colocar o link"}</Botao>
+            <Botao onClick={aplicarLink}>
+              {endereco.trim() === "" ? "Tirar o link" : "Colocar o link"}
+            </Botao>
           </>
         }
       >
@@ -239,7 +278,11 @@ export function EditorTexto({ rotulo, valor, aoMudar, ajuda, erro }: Props) {
             e.target.value = "";
           }}
         />
-        <Botao variante="secundario" carregando={enviando} onClick={() => entradaImagem.current?.click()}>
+        <Botao
+          variante="secundario"
+          carregando={enviando}
+          onClick={() => entradaImagem.current?.click()}
+        >
           {arquivo ? "Escolher outra foto" : "Escolher foto"}
         </Botao>
         {arquivo && <img src={arquivo.chave} alt="" className="max-h-40 rounded" />}

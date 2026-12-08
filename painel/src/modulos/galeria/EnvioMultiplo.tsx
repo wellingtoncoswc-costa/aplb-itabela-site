@@ -23,8 +23,14 @@ export function EnvioMultiplo() {
     for (const [i, f] of arquivos.entries()) {
       try {
         const blob = await redimensionarImagem(f);
-        const midia = await enviarMidia(new File([blob], f.name.replace(/\.[^.]+$/, "") + ".webp", { type: blob.type }));
-        await api("POST", "/api/r/fotos", { album_id: Number(album), midia_id: midia.id, legenda: "" });
+        const midia = await enviarMidia(
+          new File([blob], f.name.replace(/\.[^.]+$/, "") + ".webp", { type: blob.type }),
+        );
+        await api("POST", "/api/r/fotos", {
+          album_id: Number(album),
+          midia_id: midia.id,
+          legenda: "",
+        });
       } catch {
         erros.push(f.name);
       }
@@ -44,7 +50,11 @@ export function EnvioMultiplo() {
       <h2 className="text-2xl">Enviar várias fotos</h2>
       <label className="block space-y-1">
         <span className="block font-semibold">Álbum</span>
-        <select value={album} onChange={(e) => setAlbum(e.target.value)} className="w-full max-w-sm rounded-md border border-linha bg-white px-3 py-2">
+        <select
+          value={album}
+          onChange={(e) => setAlbum(e.target.value)}
+          className="w-full max-w-sm rounded-md border border-linha bg-white px-3 py-2"
+        >
           <option value="">Escolha o álbum</option>
           {(albuns.data ?? []).map((a) => (
             <option key={a.id} value={a.id}>

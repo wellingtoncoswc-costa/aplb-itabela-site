@@ -13,13 +13,14 @@ const emailSchema = z.object({ email: z.email({ error: "Confira o e-mail digitad
 
 rotasLgpd.get("/api/lgpd/exportar", async (c) => {
   const lido = emailSchema.safeParse({ email: c.req.query("email") ?? "" });
-  if (!lido.success) throw new Invalido({ email: lido.error.issues[0]?.message ?? "Confira o e-mail" });
+  if (!lido.success)
+    throw new Invalido({ email: lido.error.issues[0]?.message ?? "Confira o e-mail" });
   return c.json(await exportarDadosDe(c.env, lido.data.email));
 });
 
 rotasLgpd.post("/api/lgpd/excluir", async (c) => {
   const lido = emailSchema.safeParse(await c.req.json().catch(() => null));
-  if (!lido.success) throw new Invalido({ email: lido.error.issues[0]?.message ?? "Confira o e-mail" });
+  if (!lido.success)
+    throw new Invalido({ email: lido.error.issues[0]?.message ?? "Confira o e-mail" });
   return c.json({ apagadas: await excluirDadosDe(c.env, lido.data.email) });
 });
-

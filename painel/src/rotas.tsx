@@ -6,7 +6,12 @@ import { Inicio } from "./modulos/inicio/Inicio";
 import { Lixeira } from "./modulos/lixeira/Lixeira";
 import { Mensagens } from "./modulos/mensagens/Mensagens";
 import { TelaRecurso } from "./modulos/recursos/TelaRecurso";
-import { BANNERS_E_ATALHOS, CONFIGS, DIRETORIA_E_ESCOLAS, DOCUMENTOS_E_CATEGORIAS } from "./modulos/registro";
+import {
+  BANNERS_E_ATALHOS,
+  CONFIGS,
+  DIRETORIA_E_ESCOLAS,
+  DOCUMENTOS_E_CATEGORIAS,
+} from "./modulos/registro";
 import { SoAdministrador } from "./sessao";
 import type { NomeIcone } from "./ui/Icone";
 
@@ -23,18 +28,71 @@ export type Modulo = {
 /** A ordem daqui é a ordem da barra lateral. */
 export const MODULOS: Modulo[] = [
   { caminho: "/", rotulo: "Início", icone: "inicio", tela: <Inicio /> },
-  { caminho: "/noticias", rotulo: "Notícias", icone: "noticias", tela: <TelaRecurso titulo="Notícias" configs={[CONFIGS["noticias"]!]} /> },
-  { caminho: "/agenda", rotulo: "Agenda", icone: "agenda", tela: <TelaRecurso titulo="Agenda" configs={[CONFIGS["eventos"]!]} /> },
-  { caminho: "/documentos", rotulo: "Documentos", icone: "documentos", tela: <TelaRecurso titulo="Documentos" configs={DOCUMENTOS_E_CATEGORIAS} /> },
+  {
+    caminho: "/noticias",
+    rotulo: "Notícias",
+    icone: "noticias",
+    tela: <TelaRecurso titulo="Notícias" configs={[CONFIGS["noticias"]!]} />,
+  },
+  {
+    caminho: "/agenda",
+    rotulo: "Agenda",
+    icone: "agenda",
+    tela: <TelaRecurso titulo="Agenda" configs={[CONFIGS["eventos"]!]} />,
+  },
+  {
+    caminho: "/documentos",
+    rotulo: "Documentos",
+    icone: "documentos",
+    tela: <TelaRecurso titulo="Documentos" configs={DOCUMENTOS_E_CATEGORIAS} />,
+  },
   { caminho: "/galeria", rotulo: "Galeria", icone: "galeria", tela: <Galeria /> },
-  { caminho: "/diretoria", rotulo: "Diretoria", icone: "diretoria", tela: <TelaRecurso titulo="Diretoria" configs={DIRETORIA_E_ESCOLAS} /> },
-  { caminho: "/paginas", rotulo: "Páginas", icone: "paginas", tela: <TelaRecurso titulo="Páginas" configs={[CONFIGS["paginas"]!]} /> },
-  { caminho: "/banners", rotulo: "Banners e atalhos", icone: "banners", tela: <TelaRecurso titulo="Banners e atalhos" configs={BANNERS_E_ATALHOS} /> },
-  { caminho: "/menu", rotulo: "Menu", icone: "menu", admin: true, tela: <TelaRecurso titulo="Menu do site" configs={[CONFIGS["menu"]!]} /> },
-  { caminho: "/duvidas", rotulo: "Dúvidas frequentes", icone: "duvidas", tela: <TelaRecurso titulo="Dúvidas frequentes" configs={[CONFIGS["faq"]!]} /> },
+  {
+    caminho: "/diretoria",
+    rotulo: "Diretoria",
+    icone: "diretoria",
+    tela: <TelaRecurso titulo="Diretoria" configs={DIRETORIA_E_ESCOLAS} />,
+  },
+  {
+    caminho: "/paginas",
+    rotulo: "Páginas",
+    icone: "paginas",
+    tela: <TelaRecurso titulo="Páginas" configs={[CONFIGS["paginas"]!]} />,
+  },
+  {
+    caminho: "/banners",
+    rotulo: "Banners e atalhos",
+    icone: "banners",
+    tela: <TelaRecurso titulo="Banners e atalhos" configs={BANNERS_E_ATALHOS} />,
+  },
+  {
+    caminho: "/menu",
+    rotulo: "Menu",
+    icone: "menu",
+    admin: true,
+    tela: <TelaRecurso titulo="Menu do site" configs={[CONFIGS["menu"]!]} />,
+  },
+  {
+    caminho: "/duvidas",
+    rotulo: "Dúvidas frequentes",
+    icone: "duvidas",
+    tela: <TelaRecurso titulo="Dúvidas frequentes" configs={[CONFIGS["faq"]!]} />,
+  },
   { caminho: "/mensagens", rotulo: "Mensagens", icone: "mensagens", tela: <Mensagens /> },
-  { caminho: "/usuarios", rotulo: "Usuários", icone: "usuarios", admin: true, tela: <TelaRecurso titulo="Usuários" configs={[CONFIGS["usuarios"]!]} /> },
-  { caminho: "/configuracoes", rotulo: "Configurações", icone: "config", admin: true, tela: <Configuracoes /> },
+  {
+    caminho: "/usuarios",
+    rotulo: "Usuários",
+    icone: "usuarios",
+    admin: true,
+    tela: <TelaRecurso titulo="Usuários" configs={[CONFIGS["usuarios"]!]} />,
+  },
+  {
+    caminho: "/configuracoes",
+    rotulo: "Configurações",
+    icone: "config",
+    admin: true,
+    tela: <Configuracoes />,
+  },
   { caminho: "/lixeira", rotulo: "Lixeira", icone: "lixeira", tela: <Lixeira /> },
 ];
 

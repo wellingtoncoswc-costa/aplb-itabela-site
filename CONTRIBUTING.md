@@ -13,4 +13,4 @@ Usamos [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `feat
 
 ## Padrões de código
 
-Veja `docs/padroes-de-codigo.md` (camadas, repositórios, injeção de dependência e convenções de nomes).
+Veja [padrões de código](docs/padroes-de-codigo.md) (camadas, repositórios, injeção de dependência e convenções de nomes).

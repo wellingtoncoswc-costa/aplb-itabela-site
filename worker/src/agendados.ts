@@ -9,7 +9,10 @@ export const CRON_DIARIO = "0 6 * * *";
 export const CRON_SEMANAL = "0 7 * * 1";
 
 /** Tarefas automáticas: limpeza diária de dados vencidos e backup semanal. */
-export async function agendados(evento: { cron: string; scheduledTime: number }, env: Env): Promise<void> {
+export async function agendados(
+  evento: { cron: string; scheduledTime: number },
+  env: Env,
+): Promise<void> {
   const agora = new Date(evento.scheduledTime);
   if (evento.cron === CRON_SEMANAL) {
     await exportarBanco(env, agora);

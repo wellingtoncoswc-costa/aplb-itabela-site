@@ -27,3 +27,12 @@ run_worker_first = true
 # Tarefas automáticas: limpeza diária (LGPD, sessões vencidas) e backup semanal no R2.
 [triggers]
 crons = ["0 6 * * *", "0 7 * * 1"]
+
+# Domínio próprio. Ative depois que o domínio estiver na Cloudflare (docs/deploy.md, passo 6).
+# [[routes]]
+# pattern = "aplbitabela.com.br"
+# custom_domain = true
+#
+# [[routes]]
+# pattern = "www.aplbitabela.com.br"
+# custom_domain = true

@@ -35,12 +35,17 @@ function Bloco({
 }: {
   campo: ConfigCampo;
   erro: string | undefined;
-  children: (props: { id: string; descricao: string | undefined; invalido: true | undefined }) => React.ReactNode;
+  children: (props: {
+    id: string;
+    descricao: string | undefined;
+    invalido: true | undefined;
+  }) => React.ReactNode;
 }) {
   const id = useId();
   const idErro = `${id}-erro`;
   const idAjuda = `${id}-ajuda`;
-  const descricao = [erro ? idErro : null, campo.ajuda ? idAjuda : null].filter(Boolean).join(" ") || undefined;
+  const descricao =
+    [erro ? idErro : null, campo.ajuda ? idAjuda : null].filter(Boolean).join(" ") || undefined;
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block font-semibold">
@@ -99,7 +104,9 @@ export function CampoDoRecurso({ campo, valor, aoMudar, erro }: Props) {
           rotulo={campo.rotulo}
           type={campo.tipo === "data" ? "date" : campo.tipo === "hora" ? "time" : "datetime-local"}
           value={campo.tipo === "dataHora" ? paraLocal(valor) : texto(valor)}
-          onChange={(e) => aoMudar(campo.tipo === "dataHora" ? deLocal(e.target.value) : e.target.value)}
+          onChange={(e) =>
+            aoMudar(campo.tipo === "dataHora" ? deLocal(e.target.value) : e.target.value)
+          }
           erro={erro}
           {...(campo.ajuda ? { ajuda: campo.ajuda } : {})}
         />
@@ -133,7 +140,9 @@ export function CampoDoRecurso({ campo, valor, aoMudar, erro }: Props) {
               aria-describedby={descricao}
               className={`${CLASSE_CONTROLE} ${borda(erro)}`}
             >
-              {!(campo.opcoes ?? []).includes(texto(valor)) && <option value="">Escolha uma opção</option>}
+              {!(campo.opcoes ?? []).includes(texto(valor)) && (
+                <option value="">Escolha uma opção</option>
+              )}
               {(campo.opcoes ?? []).map((o) => (
                 <option key={o} value={o}>
                   {o}

@@ -26,8 +26,19 @@ const MSG_SESSAO =
 type Aviso = { texto: string; recarregar: boolean };
 
 const VAZIO: Record<TipoCampo, unknown> = {
-  texto: "", textoLongo: "", rico: "", data: "", hora: "", dataHora: null, selecao: "", icone: "",
-  senha: "", booleano: false, imagem: null, pdf: null, referencia: null,
+  texto: "",
+  textoLongo: "",
+  rico: "",
+  data: "",
+  hora: "",
+  dataHora: null,
+  selecao: "",
+  icone: "",
+  senha: "",
+  booleano: false,
+  imagem: null,
+  pdf: null,
+  referencia: null,
 };
 
 function valoresIniciais(config: ConfigModulo, item: Registro | undefined): Valores {
@@ -37,7 +48,15 @@ function valoresIniciais(config: ConfigModulo, item: Registro | undefined): Valo
 }
 
 /** Formulário único para todos os módulos: os campos vêm da configuração do módulo. */
-export function FormRecurso({ config, item, aoSalvar, aoCancelar, aoExcluir, aoRecarregar, aoMudar }: Props) {
+export function FormRecurso({
+  config,
+  item,
+  aoSalvar,
+  aoCancelar,
+  aoExcluir,
+  aoRecarregar,
+  aoMudar,
+}: Props) {
   const chave = `${config.recurso}:${item?.id ?? "novo"}`;
   const original = useRef(valoresIniciais(config, item));
   const [recuperado, setRecuperado] = useState(() => rascunhoLocal.ler(chave) !== null);
@@ -95,7 +114,8 @@ export function FormRecurso({ config, item, aoSalvar, aoCancelar, aoExcluir, aoR
       rascunhoLocal.limpar(chave);
       aoSalvar(registro);
     } catch (e) {
-      if (!(e instanceof ErroApi)) return setAviso({ texto: "Não foi possível salvar. Tente de novo.", recarregar: false });
+      if (!(e instanceof ErroApi))
+        return setAviso({ texto: "Não foi possível salvar. Tente de novo.", recarregar: false });
       if (e.status === 401) return setAviso({ texto: MSG_SESSAO, recarregar: false });
       if (e.campos) setErros(e.campos);
       setAviso({
@@ -119,7 +139,10 @@ export function FormRecurso({ config, item, aoSalvar, aoCancelar, aoExcluir, aoR
       });
       aoExcluir();
     } catch (e) {
-      setAviso({ texto: e instanceof Error ? e.message : "Não foi possível mover para a lixeira.", recarregar: false });
+      setAviso({
+        texto: e instanceof Error ? e.message : "Não foi possível mover para a lixeira.",
+        recarregar: false,
+      });
     }
   };
 
@@ -127,7 +150,10 @@ export function FormRecurso({ config, item, aoSalvar, aoCancelar, aoExcluir, aoR
     rascunhoLocal.limpar(chave);
     setValores(original.current);
     setRecuperado(false);
-    aoMudar?.({ ...original.current, ...(item ? { id: item.id, slug: item.slug } : {}) }, `${config.recurso}:${item?.id ?? "novo"}`);
+    aoMudar?.(
+      { ...original.current, ...(item ? { id: item.id, slug: item.slug } : {}) },
+      `${config.recurso}:${item?.id ?? "novo"}`,
+    );
   };
 
   const cancelar = () => {
@@ -156,11 +182,20 @@ export function FormRecurso({ config, item, aoSalvar, aoCancelar, aoExcluir, aoR
       {config.campos
         .filter((c) => !(temStatus && c.nome === "status"))
         .map((c) => (
-          <CampoDoRecurso key={c.nome} campo={c} valor={valores[c.nome]} aoMudar={(v) => mudar(c.nome, v)} erro={erros[c.nome]} />
+          <CampoDoRecurso
+            key={c.nome}
+            campo={c}
+            valor={valores[c.nome]}
+            aoMudar={(v) => mudar(c.nome, v)}
+            erro={erros[c.nome]}
+          />
         ))}
 
       {aviso && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-md border border-vermelho bg-vermelho/5 p-3 text-vermelho">
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 rounded-md border border-vermelho bg-vermelho/5 p-3 text-vermelho"
+        >
           <span className="font-medium">{aviso.texto}</span>
           {aviso.recarregar && (
             <Botao variante="secundario" onClick={aoRecarregar}>
@@ -176,7 +211,11 @@ export function FormRecurso({ config, item, aoSalvar, aoCancelar, aoExcluir, aoR
             <Botao type="submit" carregando={salvar.isPending}>
               Publicar
             </Botao>
-            <Botao variante="secundario" disabled={salvar.isPending} onClick={() => void enviar("rascunho")}>
+            <Botao
+              variante="secundario"
+              disabled={salvar.isPending}
+              onClick={() => void enviar("rascunho")}
+            >
               Salvar rascunho
             </Botao>
           </>

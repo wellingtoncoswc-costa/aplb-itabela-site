@@ -12,7 +12,10 @@ import { limparMensagensAntigas } from "../src/services/lgpd";
 import { validarSenha } from "../src/services/senha-politica";
 import { limparBanco } from "./ajuda";
 
-const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
+const ctx = {
+  waitUntil: () => {},
+  passThroughOnException: () => {},
+} as unknown as ExecutionContext;
 const relogio = new RelogioFixo(new Date("2026-12-08T12:00:00.000Z"));
 const app = criarApp((e: Env, c: ExecutionContext) => createContainer(e, c, { clock: relogio }));
 
@@ -33,13 +36,18 @@ const sha = async (t: string) =>
 
 async function novaSessao(usuarioId: number): Promise<string> {
   const token = `token-${usuarioId}-${Math.random().toString(36).slice(2)}-xxxxxxxxxxxxxxxxxxxxxxxx`;
-  await env.DB.prepare("INSERT INTO sessoes (id, usuario_id, expira_em, criado_em) VALUES (?, ?, ?, ?)")
+  await env.DB.prepare(
+    "INSERT INTO sessoes (id, usuario_id, expira_em, criado_em) VALUES (?, ?, ?, ?)",
+  )
     .bind(await sha(token), usuarioId, "2027-12-31T00:00:00.000Z", relogio.agora().toISOString())
     .run();
   return token;
 }
 
-async function pessoa(email: string, perfil: "admin" | "editor"): Promise<{ id: number; token: string }> {
+async function pessoa(
+  email: string,
+  perfil: "admin" | "editor",
+): Promise<{ id: number; token: string }> {
   const agora = relogio.agora().toISOString();
   const r = await env.DB.prepare(
     "INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo, criado_em, atualizado_em) VALUES (?, ?, ?, ?, 1, ?, ?)",
@@ -50,8 +58,18 @@ async function pessoa(email: string, perfil: "admin" | "editor"): Promise<{ id: 
   return { id, token: await novaSessao(id) };
 }
 
-async function api(metodo: string, caminho: string, token: string | null, corpo?: unknown, extra: Record<string, string> = {}) {
-  const headers: Record<string, string> = { "X-Requested-With": "painel", "Content-Type": "application/json", ...extra };
+async function api(
+  metodo: string,
+  caminho: string,
+  token: string | null,
+  corpo?: unknown,
+  extra: Record<string, string> = {},
+) {
+  const headers: Record<string, string> = {
+    "X-Requested-With": "painel",
+    "Content-Type": "application/json",
+    ...extra,
+  };
   if (token) headers["Cookie"] = `sessao=${token}`;
   const r = await app.request(
     caminho,
@@ -77,7 +95,9 @@ beforeEach(async () => {
   const e = await pessoa("editor@exemplo.com", "editor");
   editor = e.token;
   editorId = e.id;
-  await env.DB.prepare("INSERT INTO config (chave, valor, atualizado_em) VALUES ('cache_versao', ?, ?)")
+  await env.DB.prepare(
+    "INSERT INTO config (chave, valor, atualizado_em) VALUES ('cache_versao', ?, ?)",
+  )
     .bind(String(++versaoCache), relogio.agora().toISOString())
     .run();
 });
@@ -127,7 +147,11 @@ describe("política de senha", () => {
   });
   it("a API aplica a política ao criar uma pessoa", async () => {
     const r = await api("POST", "/api/r/usuarios", admin, {
-      nome: "Nova", email: "nova@exemplo.com", perfil: "editor", ativo: true, senha: "aplb2026itabela",
+      nome: "Nova",
+      email: "nova@exemplo.com",
+      perfil: "editor",
+      ativo: true,
+      senha: "aplb2026itabela",
     });
     expect(r.status).toBe(400);
     expect(r.json.campos.senha).toContain("nome do sindicato");
@@ -140,12 +164,17 @@ describe("sessões", () => {
     const atual = (await api("GET", `/api/r/usuarios/${editorId}`, admin)).json;
     expect((await api("GET", "/api/auth/eu", outra)).status).toBe(200);
     const troca = await api("PUT", `/api/r/usuarios/${editorId}`, editor, {
-      senha: "cajueiro-azul-trem-97", atualizado_em: atual.atualizado_em,
+      senha: "cajueiro-azul-trem-97",
+      atualizado_em: atual.atualizado_em,
     });
     expect(troca.status).toBe(403); // editor não administra usuários
     const ok = await api("PUT", `/api/r/usuarios/${editorId}`, admin, {
-      nome: atual.nome, email: atual.email, perfil: atual.perfil, ativo: true,
-      senha: "cajueiro-azul-trem-97", atualizado_em: atual.atualizado_em,
+      nome: atual.nome,
+      email: atual.email,
+      perfil: atual.perfil,
+      ativo: true,
+      senha: "cajueiro-azul-trem-97",
+      atualizado_em: atual.atualizado_em,
     });
     expect(ok.status, ok.texto).toBe(200);
     expect((await api("GET", "/api/auth/eu", outra)).status).toBe(401);
@@ -154,8 +183,12 @@ describe("sessões", () => {
   });
 
   it("o administrador encerra as sessões de um editor; o editor não pode", async () => {
-    expect((await api("POST", `/api/r/usuarios/${editorId}/encerrar-sessoes`, editor)).status).toBe(403);
-    expect((await api("POST", `/api/r/usuarios/${editorId}/encerrar-sessoes`, admin)).status).toBe(200);
+    expect((await api("POST", `/api/r/usuarios/${editorId}/encerrar-sessoes`, editor)).status).toBe(
+      403,
+    );
+    expect((await api("POST", `/api/r/usuarios/${editorId}/encerrar-sessoes`, admin)).status).toBe(
+      200,
+    );
     expect((await api("GET", "/api/auth/eu", editor)).status).toBe(401);
   });
 });
@@ -168,13 +201,21 @@ describe("limite de requisições", () => {
       if (r.status === 429) throw new Error(`limite atingido cedo demais, na requisição ${i + 1}`);
     }
     expect((await api("GET", "/api/auth/eu", null, undefined, ip)).status).toBe(429);
-    expect((await api("GET", "/api/auth/eu", null, undefined, { "CF-Connecting-IP": "203.0.113.10" })).status).toBe(401);
+    expect(
+      (await api("GET", "/api/auth/eu", null, undefined, { "CF-Connecting-IP": "203.0.113.10" }))
+        .status,
+    ).toBe(401);
   }, 30_000);
 });
 
 describe("controle de acesso em todas as rotas de conteúdo", () => {
   it.each(NOMES_RECURSOS)("%s: sem sessão 401; perfil errado 403", async (nome) => {
-    for (const [m, c] of [["GET", `/api/r/${nome}`], ["POST", `/api/r/${nome}`], ["PUT", `/api/r/${nome}/1`], ["DELETE", `/api/r/${nome}/1`]] as const) {
+    for (const [m, c] of [
+      ["GET", `/api/r/${nome}`],
+      ["POST", `/api/r/${nome}`],
+      ["PUT", `/api/r/${nome}/1`],
+      ["DELETE", `/api/r/${nome}/1`],
+    ] as const) {
       expect((await api(m, c, null, m === "GET" ? undefined : {})).status).toBe(401);
     }
     if (RECURSOS[nome].perfil === "admin") {
@@ -194,17 +235,49 @@ describe("varredura contra XSS", () => {
       expect([200, 201], `${recurso}: ${r.texto}`).toContain(r.status);
       return r.json;
     };
-    const n = await criar("noticias", { titulo: P, categoria: P, resumo: P, corpo: rico, status: "publicado" });
-    await criar("eventos", { titulo: P, data: "2026-12-20", hora: "<i onmouseover=1>", local: P, descricao: P, status: "publicado" });
+    const n = await criar("noticias", {
+      titulo: P,
+      categoria: P,
+      resumo: P,
+      corpo: rico,
+      status: "publicado",
+    });
+    await criar("eventos", {
+      titulo: P,
+      data: "2026-12-20",
+      hora: "<i onmouseover=1>",
+      local: P,
+      descricao: P,
+      status: "publicado",
+    });
     await criar("faq", { pergunta: P, resposta: P });
     await criar("diretoria", { nome: P, cargo: P });
     await criar("escolas", { escola: P, bairro: P, representante: P });
     const pg = await criar("paginas", { titulo: P, corpo: rico });
-    await criar("banners", { titulo: P, etiqueta: P, texto: P, botao_texto: P, botao_link: JS, estilo: "grafite" });
+    await criar("banners", {
+      titulo: P,
+      etiqueta: P,
+      texto: P,
+      botao_texto: P,
+      botao_link: JS,
+      estilo: "grafite",
+    });
     await criar("atalhos", { rotulo: P, link: JS, icone: "contato" });
     await criar("menu", { rotulo: P, link: JS });
     const al = await criar("albuns", { titulo: P, data: "2026-12-01" });
-    const paginas = ["/", "/noticias", `/noticias/${n.slug}`, "/agenda", "/duvidas", "/diretoria", "/estrutura", "/galeria", `/galeria/${al.slug}`, `/institucional/${pg.slug}`, "/mapa-do-site"];
+    const paginas = [
+      "/",
+      "/noticias",
+      `/noticias/${n.slug}`,
+      "/agenda",
+      "/duvidas",
+      "/diretoria",
+      "/estrutura",
+      "/galeria",
+      `/galeria/${al.slug}`,
+      `/institucional/${pg.slug}`,
+      "/mapa-do-site",
+    ];
     for (const p of paginas) {
       const r = await api("GET", p, null);
       expect(r.status, p).toBe(200);
@@ -217,8 +290,15 @@ describe("varredura contra XSS", () => {
 
 describe("LGPD: retenção, exportação e exclusão", () => {
   const inserir = (email: string, criado: string, tipo = "contato") =>
-    env.DB.prepare("INSERT INTO mensagens (tipo, dados, lida, criado_em, atualizado_em) VALUES (?, ?, 0, ?, ?)")
-      .bind(tipo, JSON.stringify({ nome: "Fulana", email, telefone: "73999990000" }), criado, criado)
+    env.DB.prepare(
+      "INSERT INTO mensagens (tipo, dados, lida, criado_em, atualizado_em) VALUES (?, ?, 0, ?, ?)",
+    )
+      .bind(
+        tipo,
+        JSON.stringify({ nome: "Fulana", email, telefone: "73999990000" }),
+        criado,
+        criado,
+      )
       .run();
 
   it("limparMensagensAntigas remove só as com mais de 12 meses", async () => {
@@ -233,20 +313,26 @@ describe("LGPD: retenção, exportação e exclusão", () => {
   it("administrador exporta e apaga os dados de uma pessoa pelo e-mail", async () => {
     await inserir("pessoa@exemplo.com", "2026-12-01T00:00:00.000Z");
     await inserir("outra@exemplo.com", "2026-12-01T00:00:00.000Z");
-    expect((await api("GET", "/api/lgpd/exportar?email=pessoa@exemplo.com", editor)).status).toBe(403);
+    expect((await api("GET", "/api/lgpd/exportar?email=pessoa@exemplo.com", editor)).status).toBe(
+      403,
+    );
     const exp = await api("GET", "/api/lgpd/exportar?email=Pessoa@Exemplo.com", admin);
     expect(exp.status).toBe(200);
     expect(exp.json.mensagens).toHaveLength(1);
     const del = await api("POST", "/api/lgpd/excluir", admin, { email: "pessoa@exemplo.com" });
     expect(del.json.apagadas).toBe(1);
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM mensagens").first<{ n: number }>())?.n).toBe(1);
+    expect(
+      (await env.DB.prepare("SELECT COUNT(*) AS n FROM mensagens").first<{ n: number }>())?.n,
+    ).toBe(1);
   });
 
   it("abrir uma mensagem de filiação registra quem abriu", async () => {
     const r = await inserir("socio@exemplo.com", "2026-12-01T00:00:00.000Z", "filiacao");
     const id = Number(r.meta.last_row_id);
     expect((await api("GET", `/api/r/mensagens/${id}`, editor)).status).toBe(200);
-    const linhas = await env.DB.prepare("SELECT mensagem_id, usuario_id FROM acessos_mensagens").all();
+    const linhas = await env.DB.prepare(
+      "SELECT mensagem_id, usuario_id FROM acessos_mensagens",
+    ).all();
     expect(linhas.results).toEqual([{ mensagem_id: id, usuario_id: editorId }]);
   });
 });

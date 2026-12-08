@@ -6,10 +6,24 @@ import type { ConfigModulo, ItemEmEdicao } from "../recursos/tipos";
 type Lista = { id: number }[];
 
 /** Troca (ou acrescenta, se for novo) o item editado na lista do site, para a prévia mostrar a edição. */
-function trocar<T extends { id: number }>(lista: T[], item: ItemEmEdicao, extra: Partial<T> = {}): T[] {
+function trocar<T extends { id: number }>(
+  lista: T[],
+  item: ItemEmEdicao,
+  extra: Partial<T> = {},
+): T[] {
   const id = item.id ?? -1;
-  const novo = { excluido_em: null, ordem: 9999, criado_em: new Date().toISOString(), atualizado_em: "", ...extra, ...item, id } as unknown as T;
-  return lista.some((x) => x.id === id) ? lista.map((x) => (x.id === id ? { ...x, ...novo } : x)) : [...lista, novo];
+  const novo = {
+    excluido_em: null,
+    ordem: 9999,
+    criado_em: new Date().toISOString(),
+    atualizado_em: "",
+    ...extra,
+    ...item,
+    id,
+  } as unknown as T;
+  return lista.some((x) => x.id === id)
+    ? lista.map((x) => (x.id === id ? { ...x, ...novo } : x))
+    : [...lista, novo];
 }
 
 const sobrepor =
@@ -19,7 +33,8 @@ const sobrepor =
     [chave]: trocar(d[chave] as unknown as Lista, item, extra?.(item) as never),
   });
 
-const slugDe = (i: ItemEmEdicao) => String(i["slug"] || slugify(String(i["titulo"] ?? "")) || "novo");
+const slugDe = (i: ItemEmEdicao) =>
+  String(i["slug"] || slugify(String(i["titulo"] ?? "")) || "novo");
 const paraOSite = (d: SiteData) => d;
 
 const NOTICIAS: ConfigModulo = {
@@ -28,12 +43,27 @@ const NOTICIAS: ConfigModulo = {
   singular: "notícia",
   campos: [
     { nome: "titulo", rotulo: "Título", tipo: "texto" },
-    { nome: "categoria", rotulo: "Categoria", tipo: "texto", ajuda: "Ex.: Mobilização, Educação, Aviso." },
-    { nome: "resumo", rotulo: "Resumo", tipo: "textoLongo", ajuda: "Aparece na lista de notícias." },
+    {
+      nome: "categoria",
+      rotulo: "Categoria",
+      tipo: "texto",
+      ajuda: "Ex.: Mobilização, Educação, Aviso.",
+    },
+    {
+      nome: "resumo",
+      rotulo: "Resumo",
+      tipo: "textoLongo",
+      ajuda: "Aparece na lista de notícias.",
+    },
     { nome: "corpo", rotulo: "Texto da notícia", tipo: "rico" },
     { nome: "capa_midia_id", rotulo: "Foto de capa", tipo: "imagem" },
     { nome: "destaque", rotulo: "Mostrar em destaque no início", tipo: "booleano" },
-    { nome: "publicar_em", rotulo: "Publicar só em (opcional)", tipo: "dataHora", ajuda: "Deixe vazio para publicar agora." },
+    {
+      nome: "publicar_em",
+      rotulo: "Publicar só em (opcional)",
+      tipo: "dataHora",
+      ajuda: "Deixe vazio para publicar agora.",
+    },
     { nome: "status", rotulo: "Situação", tipo: "selecao", opcoes: ["rascunho", "publicado"] },
   ],
   colunasLista: ["titulo", "categoria"],
@@ -41,7 +71,13 @@ const NOTICIAS: ConfigModulo = {
   perfil: "editor",
   avisos: { publicado: "Notícia publicada", rascunho: "Notícia salva como rascunho" },
   caminhoPrevia: (i) => (i.id ? `/noticias/${slugDe(i)}` : "/noticias"),
-  sobreporPrevia: sobrepor("noticias", (i) => ({ slug: slugDe(i), status: "publicado" as const, publicar_em: null, autor_id: null, destaque: Boolean(i["destaque"]) })),
+  sobreporPrevia: sobrepor("noticias", (i) => ({
+    slug: slugDe(i),
+    status: "publicado" as const,
+    publicar_em: null,
+    autor_id: null,
+    destaque: Boolean(i["destaque"]),
+  })),
 };
 
 const EVENTOS: ConfigModulo = {
@@ -69,14 +105,22 @@ const DOC_CATEGORIAS: ConfigModulo = {
   titulo: "Categorias de documentos",
   singular: "categoria",
   campos: [
-    { nome: "grupo", rotulo: "Grupo", tipo: "selecao", opcoes: ["Publicações", "Transparência", "Legislação"] },
+    {
+      nome: "grupo",
+      rotulo: "Grupo",
+      tipo: "selecao",
+      opcoes: ["Publicações", "Transparência", "Legislação"],
+    },
     { nome: "nome", rotulo: "Nome da categoria", tipo: "texto" },
   ],
   colunasLista: ["nome", "grupo"],
   ordenavel: true,
   perfil: "editor",
-  caminhoPrevia: (i) => (i.id ? `/documentos/${String(i["slug"] ?? slugify(String(i["nome"] ?? "")))}` : "/"),
-  sobreporPrevia: sobrepor("docCategorias", (i) => ({ slug: String(i["slug"] ?? slugify(String(i["nome"] ?? "novo"))) })),
+  caminhoPrevia: (i) =>
+    i.id ? `/documentos/${String(i["slug"] ?? slugify(String(i["nome"] ?? "")))}` : "/",
+  sobreporPrevia: sobrepor("docCategorias", (i) => ({
+    slug: String(i["slug"] ?? slugify(String(i["nome"] ?? "novo"))),
+  })),
 };
 
 const DOCUMENTOS: ConfigModulo = {
@@ -84,7 +128,12 @@ const DOCUMENTOS: ConfigModulo = {
   titulo: "Documentos",
   singular: "documento",
   campos: [
-    { nome: "categoria_id", rotulo: "Categoria", tipo: "referencia", referencia: { recurso: "doc_categorias", rotulo: "nome" } },
+    {
+      nome: "categoria_id",
+      rotulo: "Categoria",
+      tipo: "referencia",
+      referencia: { recurso: "doc_categorias", rotulo: "nome" },
+    },
     { nome: "numero", rotulo: "Número ou nome", tipo: "texto" },
     { nome: "data", rotulo: "Data", tipo: "data" },
     { nome: "descricao", rotulo: "Descrição", tipo: "textoLongo" },
@@ -120,7 +169,12 @@ const FOTOS: ConfigModulo = {
   titulo: "Fotos",
   singular: "foto",
   campos: [
-    { nome: "album_id", rotulo: "Álbum", tipo: "referencia", referencia: { recurso: "albuns", rotulo: "titulo" } },
+    {
+      nome: "album_id",
+      rotulo: "Álbum",
+      tipo: "referencia",
+      referencia: { recurso: "albuns", rotulo: "titulo" },
+    },
     { nome: "midia_id", rotulo: "Foto", tipo: "imagem" },
     { nome: "legenda", rotulo: "Legenda", tipo: "texto" },
   ],
@@ -174,7 +228,8 @@ const PAGINAS: ConfigModulo = {
   colunasLista: ["titulo", "slug"],
   ordenavel: false,
   perfil: "editor",
-  caminhoPrevia: (i) => (i.id ? (slugDe(i) === "privacidade" ? "/privacidade" : `/institucional/${slugDe(i)}`) : "/"),
+  caminhoPrevia: (i) =>
+    i.id ? (slugDe(i) === "privacidade" ? "/privacidade" : `/institucional/${slugDe(i)}`) : "/",
   sobreporPrevia: sobrepor("paginas", (i) => ({ slug: slugDe(i) })),
 };
 
@@ -203,7 +258,12 @@ const BANNERS: ConfigModulo = {
     { nome: "texto", rotulo: "Texto", tipo: "textoLongo" },
     { nome: "botao_texto", rotulo: "Texto do botão", tipo: "texto" },
     { nome: "botao_link", rotulo: "Para onde o botão leva", tipo: "texto" },
-    { nome: "estilo", rotulo: "Cor do banner", tipo: "selecao", opcoes: ["grafite", "vermelho", "claro"] },
+    {
+      nome: "estilo",
+      rotulo: "Cor do banner",
+      tipo: "selecao",
+      opcoes: ["grafite", "vermelho", "claro"],
+    },
     { nome: "ativo", rotulo: "Mostrar no site", tipo: "booleano" },
   ],
   colunasLista: ["titulo"],
@@ -224,7 +284,18 @@ const ATALHOS: ConfigModulo = {
       nome: "icone",
       rotulo: "Ícone",
       tipo: "icone",
-      opcoes: ["filiese", "convocacoes", "transparencia", "legislacao", "duvidas", "contato", "noticias", "agenda", "documentos", "galeria"],
+      opcoes: [
+        "filiese",
+        "convocacoes",
+        "transparencia",
+        "legislacao",
+        "duvidas",
+        "contato",
+        "noticias",
+        "agenda",
+        "documentos",
+        "galeria",
+      ],
     },
   ],
   colunasLista: ["rotulo", "link"],
@@ -240,7 +311,12 @@ const MENU: ConfigModulo = {
   singular: "item do menu",
   campos: [
     { nome: "rotulo", rotulo: "Nome no menu", tipo: "texto" },
-    { nome: "link", rotulo: "Para onde leva", tipo: "texto", ajuda: "Deixe vazio se o item só abre um submenu." },
+    {
+      nome: "link",
+      rotulo: "Para onde leva",
+      tipo: "texto",
+      ajuda: "Deixe vazio se o item só abre um submenu.",
+    },
     {
       nome: "pai_id",
       rotulo: "Fica dentro de",
@@ -263,9 +339,20 @@ const USUARIOS: ConfigModulo = {
   campos: [
     { nome: "nome", rotulo: "Nome", tipo: "texto" },
     { nome: "email", rotulo: "E-mail", tipo: "texto" },
-    { nome: "perfil", rotulo: "Perfil", tipo: "selecao", opcoes: ["editor", "admin"], ajuda: "Editor mexe no conteúdo. Admin também cuida de usuários, menu e configurações." },
+    {
+      nome: "perfil",
+      rotulo: "Perfil",
+      tipo: "selecao",
+      opcoes: ["editor", "admin"],
+      ajuda: "Editor mexe no conteúdo. Admin também cuida de usuários, menu e configurações.",
+    },
     { nome: "ativo", rotulo: "Pode entrar no painel", tipo: "booleano" },
-    { nome: "senha", rotulo: "Senha", tipo: "senha", ajuda: "Pelo menos 10 caracteres. Ao editar, deixe vazio para manter a senha atual." },
+    {
+      nome: "senha",
+      rotulo: "Senha",
+      tipo: "senha",
+      ajuda: "Pelo menos 10 caracteres. Ao editar, deixe vazio para manter a senha atual.",
+    },
   ],
   colunasLista: ["nome", "email"],
   ordenavel: false,

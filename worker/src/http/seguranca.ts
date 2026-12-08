@@ -19,9 +19,22 @@ function hashScriptSite(): Promise<string> {
 
 async function csp(tipo: TipoDeResposta): Promise<string> {
   if (tipo === "api") return "default-src 'none'; frame-ancestors 'none'";
-  const base = ["base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'"];
+  const base = [
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+  ];
   if (tipo === "painel") {
-    return ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "frame-src 'self'", ...base].join("; ");
+    return [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "frame-src 'self'",
+      ...base,
+    ].join("; ");
   }
   return [
     "default-src 'self'",
@@ -33,7 +46,11 @@ async function csp(tipo: TipoDeResposta): Promise<string> {
 }
 
 const tipoDoCaminho = (caminho: string): TipoDeResposta =>
-  caminho.startsWith("/api/") ? "api" : caminho === "/painel" || caminho.startsWith("/painel/") ? "painel" : "site";
+  caminho.startsWith("/api/")
+    ? "api"
+    : caminho === "/painel" || caminho.startsWith("/painel/")
+      ? "painel"
+      : "site";
 
 /** Acrescenta os cabeçalhos de segurança a toda resposta, escolhendo a política pelo tipo de rota. */
 export const aplicarCabecalhos =
@@ -48,7 +65,11 @@ export const aplicarCabecalhos =
     cabecalhos.set("Referrer-Policy", "strict-origin-when-cross-origin");
     cabecalhos.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
     if (t === "api") cabecalhos.set("Cache-Control", "no-store");
-    c.res = new Response(c.res.body, { status: c.res.status, statusText: c.res.statusText, headers: cabecalhos });
+    c.res = new Response(c.res.body, {
+      status: c.res.status,
+      statusText: c.res.statusText,
+      headers: cabecalhos,
+    });
   };
 
 /** No máximo 300 pedidos por minuto, por endereço, nas rotas da API. */

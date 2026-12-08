@@ -21,7 +21,11 @@ function codificar(tela: Tela, tipo: string, qualidade: number): Promise<Blob> {
  * Prepara a foto no navegador antes do envio: lado maior de até 1920 px, em WebP.
  * Fotos de celular têm vários MB; assim o envio é rápido e o site carrega leve.
  */
-export async function redimensionarImagem(arquivo: File, max = 1920, qualidade = 0.82): Promise<Blob> {
+export async function redimensionarImagem(
+  arquivo: File,
+  max = 1920,
+  qualidade = 0.82,
+): Promise<Blob> {
   let imagem: ImageBitmap;
   try {
     imagem = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
@@ -34,7 +38,8 @@ export async function redimensionarImagem(arquivo: File, max = 1920, qualidade =
       typeof OffscreenCanvas !== "undefined"
         ? new OffscreenCanvas(largura, altura)
         : Object.assign(document.createElement("canvas"), { width: largura, height: altura });
-    const contexto = tela.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+    const contexto = tela.getContext("2d") as
+      CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
     if (!contexto) throw new Error(MSG_NAO_ABRE);
     contexto.drawImage(imagem, 0, 0, largura, altura);
     const webp = await codificar(tela, "image/webp", qualidade);

@@ -4,7 +4,11 @@ import { api, ErroApi, EVENTO_SESSAO_EXPIRADA, MSG_GENERICA, MSG_SEM_CONEXAO } f
 import { chaves } from "./hooks";
 
 export const useMidias = () =>
-  useQuery({ queryKey: chaves.midias, queryFn: () => api<Midia[]>("GET", "/api/midias"), staleTime: 60_000 });
+  useQuery({
+    queryKey: chaves.midias,
+    queryFn: () => api<Midia[]>("GET", "/api/midias"),
+    staleTime: 60_000,
+  });
 
 /** Endereço público do arquivo (o mesmo que o site usa). */
 export const urlDaMidia = (m: Pick<Midia, "chave_r2">) => `/midia/${m.chave_r2}`;
@@ -13,7 +17,10 @@ export const urlDaMidia = (m: Pick<Midia, "chave_r2">) => `/midia/${m.chave_r2}`
  * Envia um arquivo com barra de progresso. Usa XMLHttpRequest porque `fetch` ainda não informa
  * o andamento do envio.
  */
-export function enviarMidia(arquivo: File, aoProgresso?: (porcento: number) => void): Promise<Midia> {
+export function enviarMidia(
+  arquivo: File,
+  aoProgresso?: (porcento: number) => void,
+): Promise<Midia> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/midias");

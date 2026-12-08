@@ -9,8 +9,10 @@ export function EncerrarSessoes({ item }: { item: Registro }) {
   const toast = useToast();
   const encerrar = useMutation({
     mutationFn: () => api("POST", `/api/r/usuarios/${item.id}/encerrar-sessoes`),
-    onSuccess: () => toast.mostrar({ texto: "Sessões encerradas. A pessoa precisará entrar de novo." }),
-    onError: (e) => toast.mostrar({ texto: e instanceof Error ? e.message : "Não foi possível encerrar." }),
+    onSuccess: () =>
+      toast.mostrar({ texto: "Sessões encerradas. A pessoa precisará entrar de novo." }),
+    onError: (e) =>
+      toast.mostrar({ texto: e instanceof Error ? e.message : "Não foi possível encerrar." }),
   });
   return (
     <Botao variante="secundario" carregando={encerrar.isPending} onClick={() => encerrar.mutate()}>

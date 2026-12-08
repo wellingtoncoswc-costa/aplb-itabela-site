@@ -12,7 +12,13 @@ type Props = {
 
 const celula = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : String(v));
 
-function Linha({ config, item, selecionado, aoAbrir, alca }: {
+function Linha({
+  config,
+  item,
+  selecionado,
+  aoAbrir,
+  alca,
+}: {
   config: ConfigModulo;
   item: Registro;
   selecionado: boolean;
@@ -22,7 +28,9 @@ function Linha({ config, item, selecionado, aoAbrir, alca }: {
   const [primeira, ...outras] = config.colunasLista;
   const rascunho = item["status"] === "rascunho";
   return (
-    <div className={`flex items-center gap-2 rounded-md border bg-white ${selecionado ? "border-vermelho" : "border-linha"}`}>
+    <div
+      className={`flex items-center gap-2 rounded-md border bg-white ${selecionado ? "border-vermelho" : "border-linha"}`}
+    >
       {alca}
       <button
         type="button"
@@ -37,7 +45,9 @@ function Linha({ config, item, selecionado, aoAbrir, alca }: {
           </span>
         )}
       </button>
-      {rascunho && <span className="mr-3 rounded bg-sol/30 px-2 py-0.5 text-sm font-medium">Rascunho</span>}
+      {rascunho && (
+        <span className="mr-3 rounded bg-sol/30 px-2 py-0.5 text-sm font-medium">Rascunho</span>
+      )}
     </div>
   );
 }
@@ -64,7 +74,8 @@ export function ListaRecurso({ config, selecionadoId, aoAbrir, aoNovo }: Props) 
       <Botao onClick={aoNovo}>Novo item: {config.singular}</Botao>
       {itens.length === 0 ? (
         <p className="rounded-md border border-dashed border-linha p-6 text-center text-grafite-2">
-          Ainda não há nada aqui. Use o botão acima para criar {config.singular === "notícia" ? "a primeira" : "o primeiro"} item.
+          Ainda não há nada aqui. Use o botão acima para criar{" "}
+          {config.singular === "notícia" ? "a primeira" : "o primeiro"} item.
         </p>
       ) : config.ordenavel ? (
         <ListaOrdenavel
@@ -72,14 +83,25 @@ export function ListaRecurso({ config, selecionadoId, aoAbrir, aoNovo }: Props) 
           aoReordenar={(ids) => reordenar.mutate(ids)}
           rotuloDe={(i) => celula(i[config.colunasLista[0] ?? ""])}
           renderItem={(item, alca) => (
-            <Linha config={config} item={item} selecionado={item.id === selecionadoId} aoAbrir={aoAbrir} alca={alca} />
+            <Linha
+              config={config}
+              item={item}
+              selecionado={item.id === selecionadoId}
+              aoAbrir={aoAbrir}
+              alca={alca}
+            />
           )}
         />
       ) : (
         <ul className="space-y-2">
           {itens.map((item) => (
             <li key={item.id}>
-              <Linha config={config} item={item} selecionado={item.id === selecionadoId} aoAbrir={aoAbrir} />
+              <Linha
+                config={config}
+                item={item}
+                selecionado={item.id === selecionadoId}
+                aoAbrir={aoAbrir}
+              />
             </li>
           ))}
         </ul>

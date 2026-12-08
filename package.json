@@ -1,6 +1,6 @@
 {
   "name": "aplb-itabela-site",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Site institucional e painel de gestão de conteúdo da APLB Sindicato, Núcleo Itabela",
@@ -17,11 +17,14 @@
     "format": "prettier --write .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present",
-    "dev": "npm run dev -w worker",
-    "deploy": "npm run build && npm run deploy -w worker",
+    "build": "npm run build --workspaces --if-present && npm run montar",
+    "dev": "npm run build -w @aplb/painel && npm run montar && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
     "montar": "node scripts/montar-dist.mjs",
-    "criar-admin": "node worker/src/seed/criar-admin.ts"
+    "criar-admin": "node worker/src/seed/criar-admin.ts",
+    "docs:verificar": "node scripts/verificar-docs.mjs",
+    "db:migrar:local": "wrangler d1 migrations apply aplb-itabela --local",
+    "db:migrar:remoto": "wrangler d1 migrations apply aplb-itabela --remote"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

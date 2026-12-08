@@ -53,7 +53,8 @@ function Painel({ config }: { config: ConfigModulo }) {
   const lista = useLista(config.recurso);
 
   const sobrepor = useCallback(
-    (d: Parameters<ConfigModulo["sobreporPrevia"]>[0]) => (emEdicao ? config.sobreporPrevia(d, emEdicao) : d),
+    (d: Parameters<ConfigModulo["sobreporPrevia"]>[0]) =>
+      emEdicao ? config.sobreporPrevia(d, emEdicao) : d,
     [config, emEdicao],
   );
 
@@ -109,7 +110,9 @@ function Painel({ config }: { config: ConfigModulo }) {
         />
         {aberto !== null && (
           <div className="rounded-xl border border-linha bg-white p-5">
-            <h2 className="mb-4 text-2xl">{itemAtual ? `Editar ${config.singular}` : `Novo item: ${config.singular}`}</h2>
+            <h2 className="mb-4 text-2xl">
+              {itemAtual ? `Editar ${config.singular}` : `Novo item: ${config.singular}`}
+            </h2>
             <FormRecurso
               key={`${versao}`}
               config={config}

@@ -7,7 +7,17 @@ import { Icone, type NomeIcone } from "../../ui/Icone";
 
 type Resumo = { mensagensNaoLidas: number; noticiasRascunho: number; proximosEventos: number };
 
-function Cartao({ para, icone, titulo, detalhe }: { para: string; icone: NomeIcone; titulo: string; detalhe?: string | undefined }) {
+function Cartao({
+  para,
+  icone,
+  titulo,
+  detalhe,
+}: {
+  para: string;
+  icone: NomeIcone;
+  titulo: string;
+  detalhe?: string | undefined;
+}) {
   return (
     <Link
       to={para}
@@ -28,7 +38,10 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 
 export function Inicio() {
   const { nome } = useUsuarioLogado();
-  const resumo = useQuery({ queryKey: chaves.resumo, queryFn: () => api<Resumo>("GET", "/api/painel/resumo") });
+  const resumo = useQuery({
+    queryKey: chaves.resumo,
+    queryFn: () => api<Resumo>("GET", "/api/painel/resumo"),
+  });
   const r = resumo.data;
   const novas = r?.mensagensNaoLidas ?? 0;
   return (
@@ -42,7 +55,13 @@ export function Inicio() {
           para="/noticias"
           icone="noticias"
           titulo="Escrever notícia"
-          detalhe={r ? (r.noticiasRascunho > 0 ? plural(r.noticiasRascunho, "rascunho esperando", "rascunhos esperando") : undefined) : undefined}
+          detalhe={
+            r
+              ? r.noticiasRascunho > 0
+                ? plural(r.noticiasRascunho, "rascunho esperando", "rascunhos esperando")
+                : undefined
+              : undefined
+          }
         />
         <Cartao
           para="/agenda"

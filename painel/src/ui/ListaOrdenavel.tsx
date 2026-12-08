@@ -43,9 +43,24 @@ const textos = {
   },
 };
 
-function Linha<T extends Item>({ item, rotulo, renderItem }: { item: T; rotulo: string; renderItem: Props<T>["renderItem"] }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id: item.id });
+function Linha<T extends Item>({
+  item,
+  rotulo,
+  renderItem,
+}: {
+  item: T;
+  rotulo: string;
+  renderItem: Props<T>["renderItem"];
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: item.id });
   const alca = (
     <button
       ref={setActivatorNodeRef}
@@ -77,7 +92,12 @@ function Linha<T extends Item>({ item, rotulo, renderItem }: { item: T; rotulo: 
 }
 
 /** Lista em que cada item se arrasta (mouse, dedo ou teclado) para mudar a ordem. */
-export function ListaOrdenavel<T extends Item>({ itens, aoReordenar, rotuloDe, renderItem }: Props<T>) {
+export function ListaOrdenavel<T extends Item>({
+  itens,
+  aoReordenar,
+  rotuloDe,
+  renderItem,
+}: Props<T>) {
   const sensores = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -90,7 +110,12 @@ export function ListaOrdenavel<T extends Item>({ itens, aoReordenar, rotuloDe, r
   };
 
   return (
-    <DndContext sensors={sensores} collisionDetection={closestCenter} onDragEnd={aoSoltar} accessibility={textos}>
+    <DndContext
+      sensors={sensores}
+      collisionDetection={closestCenter}
+      onDragEnd={aoSoltar}
+      accessibility={textos}
+    >
       <SortableContext items={itens.map((i) => i.id)} strategy={verticalListSortingStrategy}>
         <ul className="space-y-2">
           {itens.map((item) => (
