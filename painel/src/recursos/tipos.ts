@@ -27,6 +27,8 @@ export type ConfigCampo = {
   /** Escolhas de `selecao` e `icone`. */
   opcoes?: string[];
   ajuda?: string;
+  /** Valor de um item novo (ex.: "Mostrar no site" já marcado). */
+  padrao?: unknown;
   /** Para `referencia`: de que lista vem a escolha e qual campo mostrar. */
   referencia?: { recurso: NomeRecurso; rotulo: string; opcional?: boolean };
   /** Trecho da prévia a destacar ao editar (padrão: o próprio nome do campo). */

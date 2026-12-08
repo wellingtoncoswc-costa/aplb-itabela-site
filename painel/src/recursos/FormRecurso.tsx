@@ -43,7 +43,7 @@ const VAZIO: Record<TipoCampo, unknown> = {
 
 function valoresIniciais(config: ConfigModulo, item: Registro | undefined): Valores {
   const v: Valores = {};
-  for (const c of config.campos) v[c.nome] = item?.[c.nome] ?? VAZIO[c.tipo];
+  for (const c of config.campos) v[c.nome] = item?.[c.nome] ?? c.padrao ?? VAZIO[c.tipo];
   return v;
 }
 
@@ -88,7 +88,13 @@ export function FormRecurso({
       const { [nome]: _, ...resto } = e;
       return resto;
     });
-    rascunhoLocal.salvar(chave, proximos);
+    // Senha nunca vai para o armazenamento do navegador, nem como rascunho.
+    const semSenhas = Object.fromEntries(
+      Object.entries(proximos).filter(
+        ([k]) => config.campos.find((c) => c.nome === k)?.tipo !== "senha",
+      ),
+    );
+    rascunhoLocal.salvar(chave, semSenhas);
     aoMudar?.(
       { ...proximos, ...(item ? { id: item.id, slug: item.slug } : {}) },
       `${config.recurso}:${item?.id ?? "novo"}:${config.campos.find((c) => c.nome === nome)?.editFoco ?? nome}`,

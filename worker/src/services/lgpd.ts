@@ -2,6 +2,16 @@ import type { Env } from "../env";
 
 const MESES_DE_RETENCAO = 12;
 
+/**
+ * O histórico guarda uma cópia da mensagem a cada alteração ou exclusão. Quando a mensagem some de vez
+ * (retenção, pedido da pessoa ou fim da lixeira), as cópias precisam sumir junto.
+ */
+export async function apagarHistoricoOrfaoDeMensagens(env: Pick<Env, "DB">): Promise<void> {
+  await env.DB.prepare(
+    "DELETE FROM historico WHERE tabela = 'mensagens' AND registro_id NOT IN (SELECT id FROM mensagens)",
+  ).run();
+}
+
 /** Apaga de vez as mensagens recebidas há mais de 12 meses. Devolve quantas foram apagadas. */
 export async function limparMensagensAntigas(env: Pick<Env, "DB">, agora: Date): Promise<number> {
   const corte = new Date(agora);
@@ -9,6 +19,7 @@ export async function limparMensagensAntigas(env: Pick<Env, "DB">, agora: Date):
   const r = await env.DB.prepare("DELETE FROM mensagens WHERE criado_em < ?")
     .bind(corte.toISOString())
     .run();
+  await apagarHistoricoOrfaoDeMensagens(env);
   return r.meta.changes ?? 0;
 }
 
@@ -32,5 +43,6 @@ export async function excluirDadosDe(env: Pick<Env, "DB">, email: string): Promi
   const r = await env.DB.prepare(`DELETE FROM mensagens WHERE ${porEmail}`)
     .bind(email.trim().toLowerCase())
     .run();
+  await apagarHistoricoOrfaoDeMensagens(env);
   return r.meta.changes ?? 0;
 }

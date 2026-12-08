@@ -224,4 +224,41 @@ describe("<FormRecurso>", () => {
     expect(props.aoCancelar).toHaveBeenCalled();
     expect(rascunhoLocal.ler("noticias:novo")).toBeNull();
   });
+
+  it("campo com valor padrão (ex.: 'Pode entrar') já nasce marcado e é enviado assim", async () => {
+    const config: ConfigModulo = {
+      ...CONFIG,
+      campos: [
+        { nome: "titulo", rotulo: "Título", tipo: "texto" },
+        { nome: "ativo", rotulo: "Mostrar no site", tipo: "booleano", padrao: true },
+      ],
+    };
+    const pedidos = simularApi({
+      "POST /api/r/noticias": { status: 201, corpo: { ...EXISTENTE, id: 11 } },
+    });
+    renderizar(<FormRecurso config={config} {...base()} />, "/");
+    expect(screen.getByLabelText("Mostrar no site")).toBeChecked();
+    await userEvent.type(screen.getByLabelText("Título"), "Aviso");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await waitFor(() => expect(pedidos.some((p) => p.metodo === "POST")).toBe(true));
+    expect(pedidos.find((p) => p.metodo === "POST")?.corpo).toMatchObject({ ativo: true });
+  });
+
+  it("nunca guarda senha digitada na cópia local do rascunho", async () => {
+    const config: ConfigModulo = {
+      ...CONFIG,
+      recurso: "usuarios",
+      campos: [
+        { nome: "nome", rotulo: "Nome", tipo: "texto" },
+        { nome: "senha", rotulo: "Senha", tipo: "senha" },
+      ],
+    };
+    renderizar(<FormRecurso config={config} {...base()} />, "/");
+    await userEvent.type(screen.getByLabelText("Nome"), "Ana");
+    await userEvent.type(screen.getByLabelText("Senha"), "segredo-bem-longo-91");
+    const guardado = JSON.stringify(rascunhoLocal.ler("usuarios:novo"));
+    expect(guardado).toContain("Ana");
+    expect(guardado).not.toContain("segredo");
+    expect(JSON.stringify(Object.entries(localStorage))).not.toContain("segredo");
+  });
 });

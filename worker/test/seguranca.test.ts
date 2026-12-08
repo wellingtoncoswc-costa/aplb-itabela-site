@@ -326,6 +326,44 @@ describe("LGPD: retenção, exportação e exclusão", () => {
     ).toBe(1);
   });
 
+  it("apagar os dados de uma pessoa também apaga as cópias no histórico", async () => {
+    const r = await inserir("pessoa@exemplo.com", "2026-12-01T00:00:00.000Z");
+    const id = Number(r.meta.last_row_id);
+    await api("DELETE", `/api/r/mensagens/${id}`, editor); // a exclusão copia a mensagem para o histórico
+    expect(
+      (
+        await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM historico WHERE tabela = 'mensagens'",
+        ).first<{ n: number }>()
+      )?.n,
+    ).toBeGreaterThan(0);
+    await api("POST", "/api/lgpd/excluir", admin, { email: "pessoa@exemplo.com" });
+    expect(
+      (
+        await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM historico WHERE tabela = 'mensagens'",
+        ).first<{ n: number }>()
+      )?.n,
+    ).toBe(0);
+  });
+
+  it("a limpeza de 12 meses também apaga o histórico das mensagens vencidas", async () => {
+    const r = await inserir("velha@exemplo.com", "2025-01-01T00:00:00.000Z");
+    await env.DB.prepare(
+      "INSERT INTO historico (tabela, registro_id, dados_anteriores, usuario_id, acao, criado_em) VALUES ('mensagens', ?, '{\"email\":\"velha@exemplo.com\"}', NULL, 'atualizar', '2025-01-02T00:00:00.000Z')",
+    )
+      .bind(Number(r.meta.last_row_id))
+      .run();
+    await limparMensagensAntigas(env, new Date("2026-12-08T12:00:00.000Z"));
+    expect(
+      (
+        await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM historico WHERE tabela = 'mensagens'",
+        ).first<{ n: number }>()
+      )?.n,
+    ).toBe(0);
+  });
+
   it("abrir uma mensagem de filiação registra quem abriu", async () => {
     const r = await inserir("socio@exemplo.com", "2026-12-01T00:00:00.000Z", "filiacao");
     const id = Number(r.meta.last_row_id);
