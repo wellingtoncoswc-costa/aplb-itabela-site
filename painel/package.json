@@ -1,0 +1,10 @@
+{
+  "name": "@aplb/painel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "echo 'painel: typecheck será configurado na Tarefa 10'",
+    "test": "echo 'painel: sem testes ainda'"
+  }
+}

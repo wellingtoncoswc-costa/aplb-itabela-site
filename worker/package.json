@@ -1,0 +1,10 @@
+{
+  "name": "@aplb/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "echo 'worker: typecheck será configurado na Tarefa 4'",
+    "test": "echo 'worker: sem testes ainda'"
+  }
+}
