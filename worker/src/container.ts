@@ -13,6 +13,8 @@ import {
 } from "./infra/turnstile";
 import { Tentativas } from "./repos/tentativas";
 import { MensagemService } from "./services/mensagem-service";
+import { AuthService } from "./services/auth-service";
+import { Credenciais, Sessoes } from "./repos/auth";
 import { NOMES_RECURSOS, RECURSOS } from "./repos/recursos";
 import { SiteService, type Repos } from "./services/site-service";
 
@@ -28,7 +30,7 @@ export type Container = {
   turnstile: VerificadorTurnstile;
   tentativas: Tentativas;
   cache: CachePaginas;
-  services: { site: SiteService; mensagens: MensagemService };
+  services: { site: SiteService; mensagens: MensagemService; auth: AuthService };
 };
 
 export function createContainer(
@@ -66,6 +68,7 @@ export function createContainer(
     cache: new CachePaginas(env.DB, clock),
     services: {
       site: new SiteService(repos, env.DB, clock),
+      auth: new AuthService(new Credenciais(env.DB), new Sessoes(env.DB, clock), tentativas, clock),
       mensagens: new MensagemService(
         repos.mensagens,
         env.DB,

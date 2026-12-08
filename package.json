@@ -20,7 +20,8 @@
     "build": "npm run build --workspaces --if-present",
     "dev": "npm run dev -w worker",
     "deploy": "npm run build && npm run deploy -w worker",
-    "montar": "node scripts/montar-dist.mjs"
+    "montar": "node scripts/montar-dist.mjs",
+    "criar-admin": "node worker/src/seed/criar-admin.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

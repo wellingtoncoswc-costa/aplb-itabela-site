@@ -1,6 +1,10 @@
 import type { Context, MiddlewareHandler } from "hono";
+import { getCookie } from "hono/cookie";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { ErroApp } from "../erros";
+import { ErroApp, NaoAutorizado, Proibido } from "../erros";
+import type { Env } from "../env";
+import type { Container } from "../container";
+import type { Perfil } from "../repos/auth";
 import type { AppEnv } from "./tipos";
 
 /** www.aplbitabela.com.br leva para aplbitabela.com.br, mantendo caminho e filtros. */
@@ -34,3 +38,41 @@ export function tratarErro(erro: Error, c: Context<AppEnv>): Response {
   if (ehApi) return c.json({ erro: mensagem }, 500);
   return c.html(paginaDeErro("Algo deu errado", mensagem), 500);
 }
+
+export const COOKIE_SESSAO = "sessao";
+
+/** Cria o container de cada requisição (injeção de dependências por requisição). */
+export const injetarContainer =
+  (fabrica: (env: Env, ctx: ExecutionContext) => Container): MiddlewareHandler<AppEnv> =>
+  async (c, next) => {
+    c.set("container", fabrica(c.env, c.executionCtx as unknown as ExecutionContext));
+    await next();
+  };
+
+const METODOS_DE_ESCRITA = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/** Escritas só são aceitas com o cabeçalho que o painel envia (formulários de outros sites não conseguem). */
+export const exigirCsrf: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (METODOS_DE_ESCRITA.has(c.req.method) && c.req.header("X-Requested-With") !== "painel") {
+    throw new Proibido("Pedido recusado por segurança. Recarregue o painel e tente de novo.");
+  }
+  await next();
+};
+
+export const exigirSessao: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const usuario = await c
+    .get("container")
+    .services.auth.usuarioDoToken(getCookie(c, COOKIE_SESSAO) ?? "");
+  if (!usuario) throw new NaoAutorizado();
+  c.set("usuario", usuario);
+  await next();
+};
+
+export const exigirPerfil =
+  (perfil: Perfil): MiddlewareHandler<AppEnv> =>
+  async (c, next) => {
+    if (perfil === "admin" && c.get("usuario").perfil !== "admin") {
+      throw new Proibido("Seu perfil não permite esta ação");
+    }
+    await next();
+  };
