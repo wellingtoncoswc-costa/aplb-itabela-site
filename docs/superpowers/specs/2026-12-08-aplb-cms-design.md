@@ -116,6 +116,16 @@ visitante ──/midia/*─▶ leitura do R2 com cache longo
 - Upload: tipos permitidos (JPEG, PNG, WebP, PDF), checagem de tamanho e de assinatura do arquivo.
 - Formulários públicos com Cloudflare Turnstile (anti-robô) e limite de envios por IP.
 - Primeiro administrador criado por comando (`npm run criar-admin`); depois, administradores criam usuários e redefinem senhas pelo painel.
+- **Entrada do painel:** só e-mail e senha (decisão do Wellington, opção A). Cloudflare Access na frente de `/painel` fica documentado em `docs/seguranca.md` como reforço opcional.
+- **Cabeçalhos:** `Content-Security-Policy` (site e painel com políticas próprias; a prévia usa `iframe srcdoc` com `sandbox="allow-same-origin"` e sem scripts), `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Frame-Options: DENY` (exceto prévia interna), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` restritiva.
+- **Sessões:** novo token a cada login; trocar a senha encerra todas as sessões do usuário; administrador pode encerrar as sessões de qualquer usuário e desativá-lo.
+- **Política de senha:** mínimo de 10 caracteres; recusa as 1 000 senhas mais comuns e senhas que contenham o e-mail, "aplb" ou "itabela".
+- **Limite de requisições:** API do painel limitada a 300 requisições por minuto por sessão; login limitado por e-mail e por IP.
+- **Segredos:** só via `wrangler secret`; `.dev.vars` no `.gitignore`; varredura de segredos (gitleaks) no CI.
+- **Dependências:** Dependabot semanal, `npm audit --audit-level=high` e CodeQL no CI.
+- **Backup:** além do Time Travel do D1, exportação semanal automática (Cron Trigger) do banco em JSON para o R2 (`backups/aaaa-mm-dd.json`), mantendo 12 semanas; restauração documentada.
+- **LGPD:** mensagens de formulário apagadas após 12 meses (Cron Trigger diário); exportar e excluir os dados de uma pessoa pelo painel (admin); registro de acesso a mensagens de filiação (quem abriu e quando).
+- **Testes de segurança no CI:** XSS em todos os campos de texto, acesso sem sessão e com perfil errado a cada rota, upload com assinatura falsa, CSRF, cabeçalhos presentes.
 
 ## 11. Formulários do site
 
