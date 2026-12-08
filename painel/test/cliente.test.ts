@@ -20,7 +20,7 @@ describe("api()", () => {
 
   it("lança ErroApi com status, mensagem e campos", async () => {
     responder(400, { erro: "Coloque um título", campos: { titulo: "Coloque um título" } });
-    const erro: ErroApi = await api("POST", "/api/r/noticias", {}).catch((e) => e);
+    const erro = (await api("POST", "/api/r/noticias", {}).catch((e: unknown) => e)) as ErroApi;
     expect(erro).toBeInstanceOf(ErroApi);
     expect(erro).toMatchObject({
       status: 400,
@@ -46,7 +46,7 @@ describe("api()", () => {
       "fetch",
       vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))),
     );
-    const erro: ErroApi = await api("GET", "/api/r/faq").catch((e) => e);
+    const erro = (await api("GET", "/api/r/faq").catch((e: unknown) => e)) as ErroApi;
     expect(erro).toMatchObject({ status: 0 });
     expect(erro.mensagem).toBe(
       "Não foi possível falar com o servidor. Confira a internet e tente de novo.",
