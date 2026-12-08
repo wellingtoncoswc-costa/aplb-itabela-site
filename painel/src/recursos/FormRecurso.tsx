@@ -6,7 +6,7 @@ import { Modal } from "../ui/Modal";
 import { useToast } from "../ui/Toast";
 import { rascunhoLocal } from "../util/rascunho-local";
 import { CampoDoRecurso } from "./campos";
-import type { ConfigModulo, Valores } from "./tipos";
+import type { ConfigModulo, TipoCampo, Valores } from "./tipos";
 
 type Props = {
   config: ConfigModulo;
@@ -25,9 +25,14 @@ const MSG_SESSAO =
 
 type Aviso = { texto: string; recarregar: boolean };
 
+const VAZIO: Record<TipoCampo, unknown> = {
+  texto: "", textoLongo: "", rico: "", data: "", hora: "", dataHora: null, selecao: "", icone: "",
+  senha: "", booleano: false, imagem: null, pdf: null, referencia: null,
+};
+
 function valoresIniciais(config: ConfigModulo, item: Registro | undefined): Valores {
   const v: Valores = {};
-  for (const c of config.campos) v[c.nome] = item?.[c.nome] ?? (c.tipo === "booleano" ? false : "");
+  for (const c of config.campos) v[c.nome] = item?.[c.nome] ?? VAZIO[c.tipo];
   return v;
 }
 
@@ -75,7 +80,15 @@ export function FormRecurso({ config, item, aoSalvar, aoCancelar, aoExcluir, aoR
     setAviso(null);
     setErros({});
     const corpo: Record<string, unknown> = { ...valores };
-    if (status) corpo["status"] = status;
+    for (const c of config.campos) {
+      if (c.tipo === "senha" && corpo[c.nome] === "") delete corpo[c.nome];
+      if (c.tipo === "dataHora" && corpo[c.nome] === "") corpo[c.nome] = null;
+    }
+    if (status) {
+      // Notícia com data de publicação preenchida e botão Publicar fica agendada.
+      const agendar = status === "publicado" && Boolean(corpo["publicar_em"]);
+      corpo["status"] = agendar ? "agendado" : status;
+    }
     if (item) corpo["atualizado_em"] = item.atualizado_em;
     try {
       const registro = await salvar.mutateAsync({ id: item?.id, corpo });

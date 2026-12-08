@@ -12,7 +12,9 @@ export type TipoCampo =
   | "imagem"
   | "pdf"
   | "booleano"
-  | "icone";
+  | "icone"
+  | "senha"
+  | "referencia";
 
 export type ConfigCampo = {
   /** Nome da coluna no servidor. */
@@ -23,6 +25,8 @@ export type ConfigCampo = {
   /** Escolhas de `selecao` e `icone`. */
   opcoes?: string[];
   ajuda?: string;
+  /** Para `referencia`: de que lista vem a escolha e qual campo mostrar. */
+  referencia?: { recurso: NomeRecurso; rotulo: string; opcional?: boolean };
   /** Trecho da prévia a destacar ao editar (padrão: o próprio nome do campo). */
   editFoco?: string;
 };
@@ -43,6 +47,8 @@ export type ConfigModulo = {
   colunasLista: string[];
   ordenavel: boolean;
   perfil: "editor" | "admin";
+  /** Avisos depois de salvar (concordam com o gênero: "Notícia publicada", "Evento publicado"). */
+  avisos?: { publicado: string; rascunho: string };
   /** Página do site que a prévia mostra para este item. */
   caminhoPrevia: (item: ItemEmEdicao) => string;
   /** Troca, nos dados do site, o item pelo que está no formulário. */

@@ -8,6 +8,8 @@ export const chaves = {
   eu: ["eu"] as const,
   previa: ["previa", "dados"] as const,
   midias: ["midias"] as const,
+  lixeira: ["lixeira"] as const,
+  mensagens: ["recurso", "mensagens"] as const,
   resumo: ["painel", "resumo"] as const,
   lista: (recurso: string) => ["recurso", recurso, "lista"] as const,
   recurso: (recurso: string) => ["recurso", recurso] as const,

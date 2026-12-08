@@ -155,10 +155,10 @@ export function EditorTexto({ rotulo, valor, aoMudar, ajuda, erro }: Props) {
           <Ferramenta titulo="Itálico" ativo={editor.isActive("italic")} aoClicar={() => editor.chain().focus().toggleItalic().run()}>
             <i>I</i>
           </Ferramenta>
-          <Ferramenta titulo="Título" ativo={editor.isActive("heading", { level: 2 })} aoClicar={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>
+          <Ferramenta titulo="Título de seção" ativo={editor.isActive("heading", { level: 2 })} aoClicar={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>
             Título
           </Ferramenta>
-          <Ferramenta titulo="Subtítulo" ativo={editor.isActive("heading", { level: 3 })} aoClicar={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>
+          <Ferramenta titulo="Subtítulo de seção" ativo={editor.isActive("heading", { level: 3 })} aoClicar={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>
             Subtítulo
           </Ferramenta>
           <Ferramenta titulo="Lista com marcadores" ativo={editor.isActive("bulletList")} aoClicar={() => editor.chain().focus().toggleBulletList().run()}>
